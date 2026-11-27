@@ -1,17 +1,14 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import Button from "@/components/common/Button";
 import { colors } from "@/theme/colors";
 
 export interface ErrorViewProps {
   message?: string;
-  onRetry?: () => void;
 }
 
 export default function ErrorView({
-  message = "Please try again later.",
-  onRetry,
+  message = "Please pull down to refresh.",
 }: ErrorViewProps) {
   return (
     <View style={styles.container}>
@@ -21,16 +18,6 @@ export default function ErrorView({
 
       <Text style={styles.title}>Something went wrong</Text>
       <Text style={styles.message}>{message}</Text>
-
-      {onRetry && (
-        <Button
-          title="Try Again"
-          variant="primary"
-          size="medium"
-          onPress={onRetry}
-          style={styles.retryButton}
-        />
-      )}
     </View>
   );
 }
@@ -64,11 +51,6 @@ const styles = StyleSheet.create({
     color: colors.muted,
     textAlign: "center",
     lineHeight: 18,
-    marginBottom: 16,
-  },
-  retryButton: {
-    minWidth: 120,
-    borderRadius: 22,
   },
 });
 

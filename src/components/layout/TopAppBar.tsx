@@ -1,25 +1,17 @@
-import React, { useState } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useCart } from "@/context/CartContext";
+import { colors } from "@/theme/colors";
+import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { usePathname, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { colors } from "@/theme/colors";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-export interface TopAppBarProps {
-  cartCount?: number;
-}
-
-export default function TopAppBar({ cartCount = 0 }: TopAppBarProps) {
+export default function TopAppBar() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
+  const { totalItems } = useCart();
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -71,15 +63,15 @@ export default function TopAppBar({ cartCount = 0 }: TopAppBarProps) {
           <Pressable
             onPress={() => router.push("/cart")}
             accessibilityRole="button"
-            accessibilityLabel={`Shopping cart with ${cartCount} items`}
+            accessibilityLabel={`Shopping cart with ${totalItems} items`}
             style={styles.cartButton}
             hitSlop={8}
           >
             <Ionicons name="cart-outline" size={24} color={colors.charcoal} />
-            {cartCount > 0 && (
+            {totalItems > 0 && (
               <View style={styles.cartBadge}>
                 <Text style={styles.cartBadgeText}>
-                  {cartCount > 99 ? "99+" : cartCount}
+                  {totalItems > 99 ? "99+" : totalItems}
                 </Text>
               </View>
             )}
@@ -113,7 +105,11 @@ export default function TopAppBar({ cartCount = 0 }: TopAppBarProps) {
                   style={styles.clearButton}
                   accessibilityLabel="Clear search"
                 >
-                  <Ionicons name="close-circle" size={18} color={colors.muted} />
+                  <Ionicons
+                    name="close-circle"
+                    size={18}
+                    color={colors.muted}
+                  />
                 </Pressable>
               ) : (
                 <Pressable
@@ -122,7 +118,11 @@ export default function TopAppBar({ cartCount = 0 }: TopAppBarProps) {
                   style={styles.searchActionButton}
                   accessibilityLabel="Submit search"
                 >
-                  <Ionicons name="arrow-forward" size={16} color={colors.orange} />
+                  <Ionicons
+                    name="arrow-forward"
+                    size={16}
+                    color={colors.orange}
+                  />
                 </Pressable>
               )}
             </View>
@@ -256,4 +256,3 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
-

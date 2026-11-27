@@ -44,6 +44,11 @@ export default function ExploreScreen() {
 
   // Search input state with 300ms debounce
   const [searchQuery, setSearchQuery] = useState(params.search ?? "");
+  const [prevParamSearch, setPrevParamSearch] = useState(params.search);
+  if (params.search !== prevParamSearch) {
+    setPrevParamSearch(params.search);
+    setSearchQuery(params.search ?? "");
+  }
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   // Category filter is driven directly by params.category (source of truth)
@@ -152,12 +157,6 @@ export default function ExploreScreen() {
     setRetryKey((prev) => prev + 1);
   }, []);
 
-  const handleRetry = () => {
-    setLoading(true);
-    setError(null);
-    setRetryKey((prev) => prev + 1);
-  };
-
   const handleCategorySelect = (category: string | null) => {
     router.setParams({ category: category || undefined });
   };
@@ -182,7 +181,12 @@ export default function ExploreScreen() {
     <View style={styles.headerControls}>
       <SearchBar
         value={searchQuery}
-        onChangeText={setSearchQuery}
+        onChangeText={(text) => {
+          setSearchQuery(text);
+          if (text === "" && params.search) {
+            router.setParams({ search: undefined });
+          }
+        }}
         placeholder="Search products, categories..."
       />
 
@@ -211,7 +215,7 @@ export default function ExploreScreen() {
     }
 
     if (error) {
-      return <ErrorView message="Please try again later." onRetry={handleRetry} />;
+      return <ErrorView message="Please pull down to refresh." />;
     }
 
     return (

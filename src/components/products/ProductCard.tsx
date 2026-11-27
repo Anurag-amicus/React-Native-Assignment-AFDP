@@ -10,24 +10,29 @@ import { Image } from "expo-image";
 import type { Product } from "@/types/product";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
+import { useCart } from "@/context/CartContext";
 import { colors } from "@/theme/colors";
 
 export function ProductCard({
+  id,
   name,
   category,
   price,
   rating,
   imageUrl,
 }: Product) {
+  const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const totalPrice = price * quantity;
 
   const handleAddToCart = () => {
+    addItem({ id, name, category, price, imageUrl }, quantity);
     Alert.alert(
       "Added to Cart",
       `${quantity} × ${name}\nTotal: ₹${totalPrice.toLocaleString("en-IN")}`,
       [{ text: "OK" }]
     );
+    setQuantity(1);
   };
 
   return (

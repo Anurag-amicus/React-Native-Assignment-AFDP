@@ -2,9 +2,12 @@ import React from "react";
 import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { useCart } from "@/context/CartContext";
 import { colors } from "@/theme/colors";
 
 export default function TabLayout() {
+  const { totalItems } = useCart();
+
   return (
     <Tabs
       screenOptions={{
@@ -61,6 +64,13 @@ export default function TabLayout() {
         name="cart"
         options={{
           title: "Cart",
+          tabBarBadge: totalItems > 0 ? totalItems : undefined,
+          tabBarBadgeStyle: {
+            backgroundColor: colors.orange,
+            color: colors.white,
+            fontSize: 10,
+            fontWeight: "700",
+          },
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "cart" : "cart-outline"}

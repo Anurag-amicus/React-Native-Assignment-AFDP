@@ -57,7 +57,15 @@ const DEFAULT_META: CategoryMeta = {
   subtitle: "Explore Items",
 };
 
-export default function CategorySection() {
+interface CategorySectionProps {
+  refreshKey?: number;
+  onRefreshComplete?: () => void;
+}
+
+export default function CategorySection({
+  refreshKey = 0,
+  onRefreshComplete,
+}: CategorySectionProps) {
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -70,9 +78,12 @@ export default function CategorySection() {
     async function fetchCategories() {
       try {
         const res = await productService.getCategories({ signal: controller.signal });
-        if (isCurrent && res.success) {
+        if (!isCurrent) return;
+        if (res.success) {
           setCategories(res.data);
           setError(null);
+        } else if (res.status !== 499) {
+          setError(res.error || "Failed to load categories");
         }
       } catch (err) {
         if (isCurrent && !(err instanceof Error && err.name === "AbortError")) {
@@ -81,6 +92,9 @@ export default function CategorySection() {
       } finally {
         if (isCurrent) {
           setLoading(false);
+          if (refreshKey > 0) {
+            onRefreshComplete?.();
+          }
         }
       }
     }
@@ -91,7 +105,7 @@ export default function CategorySection() {
       isCurrent = false;
       controller.abort();
     };
-  }, []);
+  }, [refreshKey, onRefreshComplete]);
 
   if (loading) {
     return (

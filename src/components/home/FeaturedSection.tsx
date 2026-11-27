@@ -19,7 +19,15 @@ import ErrorView from "@/components/common/ErrorView";
 import type { Product } from "@/types/product";
 import { colors } from "@/theme/colors";
 
-export default function FeaturedSection() {
+interface FeaturedSectionProps {
+  refreshKey?: number;
+  onRefreshComplete?: () => void;
+}
+
+export default function FeaturedSection({
+  refreshKey = 0,
+  onRefreshComplete,
+}: FeaturedSectionProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,6 +55,9 @@ export default function FeaturedSection() {
       } finally {
         if (isCurrent) {
           setLoading(false);
+          if (refreshKey > 0) {
+            onRefreshComplete?.();
+          }
         }
       }
     }
@@ -57,7 +68,7 @@ export default function FeaturedSection() {
       isCurrent = false;
       controller.abort();
     };
-  }, []);
+  }, [refreshKey, onRefreshComplete]);
 
   if (loading) {
     return (
