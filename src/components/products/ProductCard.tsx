@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import type { Product } from "@/types/product";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
@@ -21,9 +22,17 @@ export function ProductCard({
   rating,
   imageUrl,
 }: Product) {
+  const router = useRouter();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const totalPrice = price * quantity;
+
+  const handleOpenDetails = () => {
+    router.push({
+      pathname: "/product/[id]" as never,
+      params: { id: String(id) },
+    });
+  };
 
   const handleAddToCart = () => {
     addItem({ id, name, category, price, imageUrl }, quantity);
@@ -37,7 +46,12 @@ export function ProductCard({
 
   return (
     <View style={styles.card}>
-      <View style={styles.imageContainer}>
+      <Pressable
+        onPress={handleOpenDetails}
+        style={styles.imageContainer}
+        accessibilityRole="button"
+        accessibilityLabel={`View details for ${name}`}
+      >
         <Image
           source={{ uri: imageUrl }}
           style={styles.image}
@@ -50,16 +64,18 @@ export function ProductCard({
           <Ionicons name="star" size={10} color="#f59e0b" />
           <Text style={styles.ratingValue}>{rating.toFixed(1)}</Text>
         </View>
-      </View>
+      </Pressable>
 
       <View style={styles.content}>
-        <Text style={styles.category} numberOfLines={1}>
-          {category}
-        </Text>
+        <Pressable onPress={handleOpenDetails}>
+          <Text style={styles.category} numberOfLines={1}>
+            {category}
+          </Text>
 
-        <Text style={styles.title} numberOfLines={2}>
-          {name}
-        </Text>
+          <Text style={styles.title} numberOfLines={2}>
+            {name}
+          </Text>
+        </Pressable>
 
         <View style={styles.priceAndQuantityRow}>
           <View style={styles.priceContainer}>
