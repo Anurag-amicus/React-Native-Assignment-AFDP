@@ -230,34 +230,133 @@ Implement real-time search, category filter, sorting and empty states in product
 
 ---
 
+### Assignment 9 — Checkout Shipping Form & Cart Context
+
+**Problem Statement:**
+Build a shipping form with validation, radio button shipping methods, and form submission backed by shared cart state.
+
+**Key Deliverables & Implementation:**
+
+1. **Global Cart Context ([`src/context/CartContext.tsx`](src/context/CartContext.tsx), [`src/types/cart.ts`](src/types/cart.ts)):**
+   - `CartProvider` and `useCart()` hook managing `items`, `totalItems`, `subtotal`, `addItem`, `updateQuantity`, `removeItem`, and `clearCart` (with quantity clamped between `1` and `20`).
+   - Wrapped around the root layout in [`src/app/_layout.tsx`](src/app/_layout.tsx) and connected to `ProductCard`, `TopAppBar`, the Cart tab badge, `CartScreen`, and `CheckoutScreen`.
+
+2. **Modular Cart Components ([`src/components/cart/`](src/components/cart/)):**
+   - **`CartItemCard`:** Cart row with thumbnail, category, title, remove confirmation, price, and `QuantitySelector`.
+   - **`OrderSummaryCard`:** Reusable subtotal, delivery fee, and total summary shared between Cart and Checkout.
+   - **`EmptyCartState` & `CartCheckoutBar`:** Empty cart call-to-action and sticky bottom checkout bar navigating to `/checkout`.
+
+3. **Controlled Form Fields & Validation ([`src/components/checkout/FormField.tsx`](src/components/checkout/FormField.tsx), [`src/utils/checkoutValidation.ts`](src/utils/checkoutValidation.ts)):**
+   - Controlled inputs for Contact Information (`fullName`, `email`, `phone`) and Shipping Address (`addressLine1`, `city`, `state`, `postalCode`).
+   - Validates required fields, email format, 10-digit mobile numbers, and 6-digit PIN codes on blur and submit, with inline error messages and border highlights.
+
+4. **Radio Button Shipping Methods ([`src/components/checkout/ShippingMethodSelector.tsx`](src/components/checkout/ShippingMethodSelector.tsx), [`src/types/checkout.ts`](src/types/checkout.ts)):**
+   - Accessible `radiogroup` / `radio` cards for **Standard Delivery** (free above ₹4,000, otherwise ₹99), **Express Delivery** (₹199), and **Overnight Delivery** (₹349), updating the live payment summary.
+
+5. **Checkout & Confirmation Flow ([`src/app/checkout.tsx`](src/app/checkout.tsx)):**
+   - Keyboard-aware scrollable checkout screen with loading state on submission, an **Order Confirmed** summary screen with generated order ID, and automatic cart clearing (`clearCart()`).
+
+---
+
+### Assignment 10 — React Navigation Integration
+
+**Problem Statement:**
+Implement Stack and Bottom Tab Navigation for Home, Products, Cart, and Profile screens.
+
+**Key Deliverables & Implementation:**
+
+1. **Root Stack Navigator ([`src/app/_layout.tsx`](src/app/_layout.tsx)):**
+   - Expo Router `<Stack>` managing top-level routes (`(tabs)`, `welcome`, `checkout`, and `product/[id]`) beneath the shared `TopAppBar`.
+
+2. **Bottom Tab Navigator ([`src/app/(tabs)/_layout.tsx`](src/app/(tabs)/_layout.tsx)):**
+   - 4-tab bar for **Home** (`index`), **Explore** (`explore`), **Cart** (`cart` with live `tabBarBadge`), and **Profile** (`profile`).
+
+3. **Passing & Syncing Route Params:**
+   - **Search Params:** `TopAppBar` navigates to `/explore` with `{ search }`, and `ExploreScreen` syncs `params.search` via `useLocalSearchParams`.
+   - **Category Params:** `CategorySection` navigates to `/explore` with `{ category }`, updating the active category filter.
+   - **Dynamic Product Route ([`src/app/product/[id].tsx`](src/app/product/[id].tsx)):** `ProductCard` navigates to `/product/[id]` with the product `id`, fetching details via `productService.getProductById(id)` with quantity selection and Add to Cart support.
+
+4. **End-to-End Navigation Flow:**
+   - Seamless navigation across Home → Explore → Product Details → Cart → Checkout → Order Confirmation → Home.
+
+---
+
+### Assignment 11 — Complete Home Screen with Dynamic Data
+
+**Problem Statement:**
+Fetch featured products dynamically and integrate navigation, search, and categories.
+
+**Key Deliverables & Implementation:**
+
+1. **Dynamic API Sections ([`src/components/home/CategorySection.tsx`](src/components/home/CategorySection.tsx), [`src/components/home/FeaturedSection.tsx`](src/components/home/FeaturedSection.tsx)):**
+   - Fetches live categories (`productService.getCategories`) and featured products (`productService.getProducts`) with `AbortController` cleanup, skeleton placeholders, and `ErrorView`.
+
+2. **Home Pull-to-Refresh ([`src/app/(tabs)/index.tsx`](src/app/(tabs)/index.tsx)):**
+   - `ScrollView` with `RefreshControl` coordinating parallel reloads across `CategorySection` and `FeaturedSection`.
+
+3. **Search Navigation & Synced Header ([`src/components/layout/TopAppBar.tsx`](src/components/layout/TopAppBar.tsx)):**
+   - Renders the floating search pill on Home to route queries directly to `/explore`, paired with a live cart badge synced to `useCart()`.
+
+4. **Reusable Layout Sections:**
+   - Composes `HeroSection`, `CategorySection`, and `FeaturedSection` in a responsive vertical `ScrollView`.
+
+---
+
+### Assignment 12 — Complete Product Listing Screen
+
+**Problem Statement:**
+Build a full product listing screen with filters, sorting, and search.
+
+**Key Deliverables & Implementation:**
+
+1. **Mobile Filter & Sort Sheets ([`src/components/products/filters/`](src/components/products/filters/)):**
+   - Adapts the desktop filter sidebar into mobile-friendly `FilterBottomSheet` (category selection & reset) and `SortBottomSheet` (Name, Price, and Rating in `asc`/`desc` order), triggered from `FilterSortBar`.
+
+2. **Virtualized 2-Column Product Grid ([`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx)):**
+   - `<FlatList>` with `numColumns={2}`, `ProductCard`, `ProductGridSkeleton`, pull-to-refresh `RefreshControl`, and `ProductCountBar` showing filtered vs. total counts and active sort/search state.
+
+3. **Debounced Search & Empty State:**
+   - 300ms debounced `SearchBar` (`useDebounce`) synced with route search params, combined with in-memory `useMemo` filtering and a `"Reset All Filters"` empty state.
+
+---
+
 ## 📁 Project Structure
 
 ```text
 src/
 ├── app/
-│   ├── _layout.tsx              # Root Stack navigation layout with TopAppBar
+│   ├── _layout.tsx              # Root Stack navigation wrapped in CartProvider + TopAppBar
 │   ├── (tabs)/                  # Native bottom tab navigator
-│   │   ├── _layout.tsx          # 4-tab bar (Home, Explore, Cart, Profile)
-│   │   ├── index.tsx            # Home screen (Hero, Categories, Featured)
-│   │   ├── explore.tsx          # Product catalog with search, filter chips & grid
-│   │   ├── cart.tsx             # Dedicated cart screen with steppers & checkout
-│   │   └── profile.tsx          # Dedicated profile screen with account settings
-│   ├── library.tsx              # Component Library showcase screen
+│   │   ├── _layout.tsx          # 4-tab bar (Home, Explore, Cart with badge, Profile)
+│   │   ├── index.tsx            # Home screen (Hero, Categories, Featured + pull-to-refresh)
+│   │   ├── explore.tsx          # Product catalog with search, filter/sort sheets & grid
+│   │   ├── cart.tsx             # Cart screen consuming CartContext
+│   │   └── profile.tsx          # Profile screen with account settings
+│   ├── product/
+│   │   └── [id].tsx             # Dynamic Product Details screen (getProductById)
+│   ├── checkout.tsx             # Checkout shipping form, shipping methods & confirmation
 │   └── welcome.tsx              # Welcome screen
 ├── components/
+│   ├── cart/
+│   │   ├── CartCheckoutBar.tsx  # Sticky bottom checkout bar
+│   │   ├── CartItemCard.tsx     # Cart item row with quantity stepper & remove action
+│   │   ├── EmptyCartState.tsx   # Empty cart state with browse CTA
+│   │   └── OrderSummaryCard.tsx # Reusable order summary card (Cart & Checkout)
+│   ├── checkout/
+│   │   ├── FormField.tsx        # Controlled TextInput with validation error display
+│   │   └── ShippingMethodSelector.tsx # Accessible radio button shipping options
 │   ├── common/
 │   │   ├── Button.tsx           # Reusable Button component (variants, sizes, disabled)
 │   │   ├── Card.tsx             # Reusable Card container (variants)
-│   │   ├── CtaCard.tsx          # Composed CTA Card component
-│   │   ├── ErrorView.tsx        # Reusable error state component with retry action
-│   │   └── QuantitySelector.tsx # Reusable stepper pill with min/max disabled bounds
+│   │   ├── ErrorView.tsx        # Reusable error state component
+│   │   └── QuantitySelector.tsx # Reusable stepper pill with min/max bounds
 │   ├── home/
 │   │   ├── CategorySection.tsx  # Visual category cards horizontal scroll
 │   │   ├── FeaturedSection.tsx  # Featured products horizontal strip
-│   │   └── HeroSection.tsx      # Curated Hero promo card (no discount badges)
+│   │   └── HeroSection.tsx      # Curated Hero promo card
 │   ├── layout/
 │   │   ├── SearchBar.tsx        # Floating bubble search pill
-│   │   └── TopAppBar.tsx        # Brand logo, cart badge & floating search bar
+│   │   └── TopAppBar.tsx        # Brand logo, synced cart badge & Home search bar
 │   └── products/
 │       ├── filters/
 │       │   ├── CategoryFilter.tsx    # Category checkboxes with "More/Less"
@@ -265,9 +364,11 @@ src/
 │       │   ├── FilterSortBar.tsx     # 50/50 Dual action bar (Filter left, Sort right)
 │       │   ├── SortBottomSheet.tsx   # Sorting slide-up sheet modal
 │       │   └── SortFilter.tsx        # Radio group with expand/collapse sort directions
-│       ├── ProductCard.tsx           # Modern ProductCard with floating rating & add pill
+│       ├── ProductCard.tsx           # ProductCard with details navigation & Add to Cart
 │       ├── ProductCardSkeleton.tsx   # Pulsing animated skeleton loading card & grid
 │       └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
+├── context/
+│   └── CartContext.tsx          # Global cart state provider & useCart hook
 ├── hooks/
 │   └── useDebounce.ts           # Reusable generic debounce hook with timer cleanup
 ├── services/
@@ -275,12 +376,16 @@ src/
 │   └── productService.ts        # Async service layer for fetching, filtering & sorting
 ├── theme/
 │   └── colors.ts                # Centralized color tokens
-└── types/
-    ├── api.ts                   # ApiResult, ApiSuccess, ApiFailure discriminated union
-    ├── button.ts                # Button types, sizes, variants & styles
-    ├── card.ts                  # Card & CtaCard types, variants & styles
-    ├── filter.ts                # Filter props, ranges, sort options & directions
-    └── product.ts               # Product, ProductResponse & query params
+├── types/
+│   ├── api.ts                   # ApiResult, ApiSuccess, ApiFailure discriminated union
+│   ├── button.ts                # Button types, sizes, variants & styles
+│   ├── card.ts                  # Card types, variants & styles
+│   ├── cart.ts                  # CartItem, CartProduct & CartContextValue types
+│   ├── checkout.ts              # Shipping method options, form values & errors
+│   ├── filter.ts                # Filter props, ranges, sort options & directions
+│   └── product.ts               # Product, ProductResponse & query params
+└── utils/
+    └── checkoutValidation.ts    # Field-level & full shipping form validation helpers
 ```
 
 ---
