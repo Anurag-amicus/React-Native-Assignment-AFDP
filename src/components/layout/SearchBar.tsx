@@ -12,6 +12,7 @@ export interface SearchBarProps {
   value: string;
   onChangeText: (text: string) => void;
   onClear?: () => void;
+  onSubmitEditing?: () => void;
   placeholder?: string;
 }
 
@@ -19,6 +20,7 @@ export default function SearchBar({
   value,
   onChangeText,
   onClear,
+  onSubmitEditing,
   placeholder = "Search products...",
 }: SearchBarProps) {
   return (
@@ -36,6 +38,7 @@ export default function SearchBar({
         placeholderTextColor={colors.muted}
         value={value}
         onChangeText={onChangeText}
+        onSubmitEditing={onSubmitEditing}
         returnKeyType="search"
         autoCapitalize="none"
         autoCorrect={false}

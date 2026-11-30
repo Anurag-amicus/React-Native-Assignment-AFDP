@@ -1,14 +1,30 @@
 import React, { useCallback, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
 import HeroSection from "@/components/home/HeroSection";
 import FeaturedSection from "@/components/home/FeaturedSection";
 import CategorySection from "@/components/home/CategorySection";
+import SearchBar from "@/components/layout/SearchBar";
 import { colors } from "@/theme/colors";
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState("");
   const [refreshing, setRefreshing] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const pendingRefreshes = useRef(0);
+
+  const handleSearchSubmit = useCallback(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      router.push({
+        pathname: "/explore",
+        params: { search: trimmed },
+      });
+    } else {
+      router.push("/explore");
+    }
+  }, [router, searchQuery]);
 
   const handleRefresh = useCallback(() => {
     pendingRefreshes.current = 2;
@@ -40,6 +56,16 @@ export default function HomeScreen() {
           />
         }
       >
+        {/* 0. Search Bar */}
+        <View style={styles.searchWrapper}>
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            onSubmitEditing={handleSearchSubmit}
+            placeholder="Search products, categories..."
+          />
+        </View>
+
         {/* 1. Hero Promo Card */}
         <HeroSection />
 
@@ -67,6 +93,10 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingBottom: 24,
+  },
+  searchWrapper: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
 });
 

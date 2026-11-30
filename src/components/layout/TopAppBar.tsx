@@ -1,41 +1,15 @@
 import { useCart } from "@/context/CartContext";
 import { colors } from "@/theme/colors";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { usePathname, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TopAppBar() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const pathname = usePathname();
   const { totalItems } = useCart();
-
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const isHomeScreen =
-    pathname === "/" ||
-    pathname === "/index" ||
-    pathname.startsWith("/(tabs)/index") ||
-    pathname === "";
-
-  const handleSearchSubmit = () => {
-    const trimmed = searchQuery.trim();
-    if (trimmed) {
-      router.push({
-        pathname: "/explore",
-        params: { search: trimmed },
-      });
-    } else {
-      router.push("/explore");
-    }
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery("");
-  };
 
   return (
     <>
@@ -77,57 +51,6 @@ export default function TopAppBar() {
             )}
           </Pressable>
         </View>
-
-        {isHomeScreen && (
-          <View style={styles.searchPillWrapper}>
-            <View style={styles.searchPill}>
-              <Ionicons
-                name="search"
-                size={18}
-                color={colors.orange}
-                style={styles.searchIcon}
-              />
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search products, categories..."
-                placeholderTextColor={colors.muted}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                returnKeyType="search"
-                onSubmitEditing={handleSearchSubmit}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-              {searchQuery.length > 0 ? (
-                <Pressable
-                  onPress={handleClearSearch}
-                  hitSlop={8}
-                  style={styles.clearButton}
-                  accessibilityLabel="Clear search"
-                >
-                  <Ionicons
-                    name="close-circle"
-                    size={18}
-                    color={colors.muted}
-                  />
-                </Pressable>
-              ) : (
-                <Pressable
-                  onPress={handleSearchSubmit}
-                  hitSlop={6}
-                  style={styles.searchActionButton}
-                  accessibilityLabel="Submit search"
-                >
-                  <Ionicons
-                    name="arrow-forward"
-                    size={16}
-                    color={colors.orange}
-                  />
-                </Pressable>
-              )}
-            </View>
-          </View>
-        )}
       </View>
     </>
   );
@@ -219,40 +142,5 @@ const styles = StyleSheet.create({
     fontSize: 9,
     fontWeight: "700",
     lineHeight: 11,
-  },
-  searchPillWrapper: {
-    width: "100%",
-    paddingTop: 8,
-    paddingBottom: 4,
-  },
-  searchPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#f4f5f7",
-    borderRadius: 22,
-    height: 42,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: "#e5e7eb",
-  },
-  searchIcon: {
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    height: "100%",
-    fontSize: 13,
-    color: colors.black,
-    paddingVertical: 0,
-  },
-  clearButton: {
-    padding: 4,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  searchActionButton: {
-    padding: 4,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
