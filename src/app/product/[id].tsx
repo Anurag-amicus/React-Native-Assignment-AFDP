@@ -14,7 +14,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ErrorView from "@/components/common/ErrorView";
 import QuantitySelector from "@/components/common/QuantitySelector";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/hooks/useCart";
 import { productService } from "@/services/productService";
 import { colors } from "@/theme/colors";
 import type { Product } from "@/types/product";

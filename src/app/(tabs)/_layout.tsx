@@ -2,7 +2,7 @@ import React from "react";
 import { Platform } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
 export default function TabLayout() {

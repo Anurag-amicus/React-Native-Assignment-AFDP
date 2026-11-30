@@ -14,7 +14,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
 import { FormField } from "@/components/checkout/FormField";
 import { ShippingMethodSelector } from "@/components/checkout/ShippingMethodSelector";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 import {
   SHIPPING_METHODS,

@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import type { Product } from "@/types/product";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
 export function ProductCard({

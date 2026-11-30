@@ -1,15 +1,17 @@
 import React, {
   createContext,
   useCallback,
-  useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { CartContextValue, CartItem, CartProduct } from "@/types/cart";
 
+const CART_STORAGE_KEY = "@online_express_cart";
 const MAX_ITEM_QUANTITY = 20;
 
-const CartContext = createContext<CartContextValue | null>(null);
+export const CartContext = createContext<CartContextValue | null>(null);
 
 function clampQuantity(qty: number): number {
   return Math.min(MAX_ITEM_QUANTITY, Math.max(1, qty));
@@ -17,6 +19,45 @@ function clampQuantity(qty: number): number {
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadCart() {
+      try {
+        const stored = await AsyncStorage.getItem(CART_STORAGE_KEY);
+        if (isMounted && stored) {
+          const parsed: unknown = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            setItems(parsed as CartItem[]);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to load cart from AsyncStorage:", err);
+      } finally {
+        if (isMounted) {
+          setIsHydrated(true);
+        }
+      }
+    }
+
+    loadCart();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
+    AsyncStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items)).catch(
+      (err) => {
+        console.warn("Failed to save cart to AsyncStorage:", err);
+      }
+    );
+  }, [items, isHydrated]);
 
   const addItem = useCallback((product: CartProduct, quantity = 1) => {
     setItems((prev) => {
@@ -76,13 +117,5 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
-}
-
-export function useCart(): CartContextValue {
-  const context = useContext(CartContext);
-  if (!context) {
-    throw new Error("useCart must be used within a CartProvider");
-  }
-  return context;
 }
 

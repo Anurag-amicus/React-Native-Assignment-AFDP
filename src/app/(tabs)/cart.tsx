@@ -5,7 +5,7 @@ import { CartCheckoutBar } from "@/components/cart/CartCheckoutBar";
 import { CartItemCard } from "@/components/cart/CartItemCard";
 import { EmptyCartState } from "@/components/cart/EmptyCartState";
 import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
-import { useCart } from "@/context/CartContext";
+import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
 export default function CartScreen() {
