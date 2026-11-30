@@ -272,7 +272,7 @@ Implement Stack and Bottom Tab Navigation for Home, Products, Cart, and Profile 
    - 4-tab bar for **Home** (`index`), **Explore** (`explore`), **Cart** (`cart` with live `tabBarBadge`), and **Profile** (`profile`).
 
 3. **Passing & Syncing Route Params:**
-   - **Search Params:** `TopAppBar` navigates to `/explore` with `{ search }`, and `ExploreScreen` syncs `params.search` via `useLocalSearchParams`.
+   - **Search Params:** Home's `SearchBar` navigates to `/explore` with `{ search }`, and `ExploreScreen` syncs `params.search` via `useLocalSearchParams`.
    - **Category Params:** `CategorySection` navigates to `/explore` with `{ category }`, updating the active category filter.
    - **Dynamic Product Route ([`src/app/product/[id].tsx`](src/app/product/[id].tsx)):** `ProductCard` navigates to `/product/[id]` with the product `id`, fetching details via `productService.getProductById(id)` with quantity selection and Add to Cart support.
 
@@ -288,17 +288,14 @@ Fetch featured products dynamically and integrate navigation, search, and catego
 
 **Key Deliverables & Implementation:**
 
-1. **Dynamic API Sections ([`src/components/home/CategorySection.tsx`](src/components/home/CategorySection.tsx), [`src/components/home/FeaturedSection.tsx`](src/components/home/FeaturedSection.tsx)):**
-   - Fetches live categories (`productService.getCategories`) and featured products (`productService.getProducts`) with `AbortController` cleanup, skeleton placeholders, and `ErrorView`.
+1. **Dynamic API Data & Pull-to-Refresh ([`src/app/(tabs)/index.tsx`](src/app/(tabs)/index.tsx)):**
+   - `HomeScreen` fetches live categories (`productService.getCategories`) and featured products (`productService.getProducts`) via `useFetch`, coordinating `RefreshControl` pull-to-refresh across both sections.
 
-2. **Home Pull-to-Refresh ([`src/app/(tabs)/index.tsx`](src/app/(tabs)/index.tsx)):**
-   - `ScrollView` with `RefreshControl` coordinating parallel reloads across `CategorySection` and `FeaturedSection`.
+2. **Search Navigation & Synced Header ([`src/components/layout/SearchBar.tsx`](src/components/layout/SearchBar.tsx), [`src/components/layout/TopAppBar.tsx`](src/components/layout/TopAppBar.tsx)):**
+   - Renders a dedicated floating `SearchBar` at the top of the Home `ScrollView` to route search queries to `/explore`, paired with a clean `TopAppBar` showing the brand logo and live cart badge synced to `useCart()`.
 
-3. **Search Navigation & Synced Header ([`src/components/layout/TopAppBar.tsx`](src/components/layout/TopAppBar.tsx)):**
-   - Renders the floating search pill on Home to route queries directly to `/explore`, paired with a live cart badge synced to `useCart()`.
-
-4. **Reusable Layout Sections:**
-   - Composes `HeroSection`, `CategorySection`, and `FeaturedSection` in a responsive vertical `ScrollView`.
+3. **Reusable Sections ([`src/components/home/HeroSection.tsx`](src/components/home/HeroSection.tsx), [`src/components/home/CategorySection.tsx`](src/components/home/CategorySection.tsx), [`src/components/home/FeaturedSection.tsx`](src/components/home/FeaturedSection.tsx)):**
+   - Composes `SearchBar`, `HeroSection`, `CategorySection`, and `FeaturedSection` (with skeleton placeholders and `ErrorView`) in a responsive vertical `ScrollView`.
 
 ---
 
@@ -320,6 +317,46 @@ Build a full product listing screen with filters, sorting, and search.
 
 ---
 
+### Assignment 13 — Cart Component Integration & Local Persistence
+
+**Problem Statement:**
+Build cart functionality with add/remove/update quantity using component communication and local persistence.
+
+**Key Deliverables & Implementation:**
+
+1. **Persistent Cart State ([`src/context/CartContext.tsx`](src/context/CartContext.tsx), [`src/types/cart.ts`](src/types/cart.ts)):**
+   - `CartProvider` manages `items`, `totalItems`, `subtotal`, `addItem`, `updateQuantity`, `removeItem`, and `clearCart` across all screens.
+   - Hydrates cart state on launch and persists updates to `@react-native-async-storage/async-storage` (`@online_express_cart`) using an `isHydrated` guard.
+
+2. **Quantity Updates & Component Communication ([`src/components/cart/CartItemCard.tsx`](src/components/cart/CartItemCard.tsx), [`src/components/products/ProductCard.tsx`](src/components/products/ProductCard.tsx)):**
+   - `ProductCard` and `ProductDetailScreen` add items into shared cart state; `CartItemCard` connects `QuantitySelector` (`1..20`) and item removal confirmation back to `CartContext`.
+
+3. **Subtotal Calculation & Empty State ([`src/components/cart/OrderSummaryCard.tsx`](src/components/cart/OrderSummaryCard.tsx), [`src/components/cart/EmptyCartState.tsx`](src/components/cart/EmptyCartState.tsx), [`src/app/(tabs)/cart.tsx`](src/app/(tabs)/cart.tsx)):**
+   - Live subtotal, delivery threshold calculation (free above ₹4,000, otherwise ₹99), sticky `CartCheckoutBar`, and an `EmptyCartState` with a `"START SHOPPING"` CTA.
+
+---
+
+### Assignment 14 — Custom Hooks (`useCart`, `useFetch` & `useDebounce`)
+
+**Problem Statement:**
+Create reusable custom hooks for cart state, API fetching, and debounced search, and refactor components to use them.
+
+**Key Deliverables & Implementation:**
+
+1. **`useCart` Hook ([`src/hooks/useCart.ts`](src/hooks/useCart.ts)):**
+   - Dedicated hook consuming `CartContext` with a clear provider boundary check, used across `ProductCard`, `ProductDetailScreen`, `TopAppBar`, tab navigation, `CartScreen`, and `CheckoutScreen`.
+
+2. **`useFetch` Hook ([`src/hooks/useFetch.ts`](src/hooks/useFetch.ts)):**
+   - Generic data-fetching hook (`useFetch<T>`) built for `ApiResult<T>` services with `AbortController` cleanup, `enabled` conditional fetching, `refetch()`, and separate `loading` vs. `refreshing` states for pull-to-refresh.
+
+3. **`useDebounce` Hook ([`src/hooks/useDebounce.ts`](src/hooks/useDebounce.ts)):**
+   - Generic debounce hook with timer cleanup used to debounce search input in `ExploreScreen`.
+
+4. **Refactored Components:**
+   - Replaced manual `useEffect` + `AbortController` + loading/error boilerplate with `useFetch` across [`src/app/(tabs)/index.tsx`](src/app/(tabs)/index.tsx), [`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx), and [`src/app/product/[id].tsx`](src/app/product/%5Bid%5D.tsx).
+
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -328,12 +365,12 @@ src/
 │   ├── _layout.tsx              # Root Stack navigation wrapped in CartProvider + TopAppBar
 │   ├── (tabs)/                  # Native bottom tab navigator
 │   │   ├── _layout.tsx          # 4-tab bar (Home, Explore, Cart with badge, Profile)
-│   │   ├── index.tsx            # Home screen (Hero, Categories, Featured + pull-to-refresh)
+│   │   ├── index.tsx            # Home screen (SearchBar, Hero, Categories, Featured + pull-to-refresh)
 │   │   ├── explore.tsx          # Product catalog with search, filter/sort sheets & grid
-│   │   ├── cart.tsx             # Cart screen consuming CartContext
+│   │   ├── cart.tsx             # Cart screen consuming useCart
 │   │   └── profile.tsx          # Profile screen with account settings
 │   ├── product/
-│   │   └── [id].tsx             # Dynamic Product Details screen (getProductById)
+│   │   └── [id].tsx             # Dynamic Product Details screen (useFetch + getProductById)
 │   ├── checkout.tsx             # Checkout shipping form, shipping methods & confirmation
 │   └── welcome.tsx              # Welcome screen
 ├── components/
@@ -355,8 +392,8 @@ src/
 │   │   ├── FeaturedSection.tsx  # Featured products horizontal strip
 │   │   └── HeroSection.tsx      # Curated Hero promo card
 │   ├── layout/
-│   │   ├── SearchBar.tsx        # Floating bubble search pill
-│   │   └── TopAppBar.tsx        # Brand logo, synced cart badge & Home search bar
+│   │   ├── SearchBar.tsx        # Floating bubble search pill (Home & Explore)
+│   │   └── TopAppBar.tsx        # Brand logo & synced cart badge
 │   └── products/
 │       ├── filters/
 │       │   ├── CategoryFilter.tsx    # Category checkboxes with "More/Less"
@@ -368,9 +405,11 @@ src/
 │       ├── ProductCardSkeleton.tsx   # Pulsing animated skeleton loading card & grid
 │       └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
 ├── context/
-│   └── CartContext.tsx          # Global cart state provider & useCart hook
+│   └── CartContext.tsx          # Global cart state provider with AsyncStorage persistence
 ├── hooks/
-│   └── useDebounce.ts           # Reusable generic debounce hook with timer cleanup
+│   ├── useCart.ts               # Custom hook for consuming CartContext
+│   ├── useDebounce.ts           # Reusable generic debounce hook with timer cleanup
+│   └── useFetch.ts              # Generic API fetching hook with AbortController & refetch
 ├── services/
 │   ├── apiClient.ts             # Lightweight fetch wrapper with AbortError handling & ApiResult
 │   └── productService.ts        # Async service layer for fetching, filtering & sorting
