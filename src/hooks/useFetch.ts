@@ -30,77 +30,76 @@ export function useFetch<T>(
   const [loading, setLoading] = useState<boolean>(enabled);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const fetchFunctionRef = useRef(fetchFunction);
-  const isRefreshRef = useRef(false);
+  const controllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fetchFunctionRef.current = fetchFunction;
   }, [fetchFunction]);
 
-  const refetch = useCallback(() => {
-    isRefreshRef.current = true;
-    setRefreshTrigger((prev) => prev + 1);
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) {
-      isRefreshRef.current = false;
-      return;
-    }
-
+  const startFetch = useCallback(async (isRefresh: boolean) => {
+    controllerRef.current?.abort();
     const controller = new AbortController();
-    const isRefresh = isRefreshRef.current;
-    isRefreshRef.current = false;
+    controllerRef.current = controller;
 
-    const executeFetch = async () => {
-      try {
-        const result = await fetchFunctionRef.current(controller.signal);
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+    setError(null);
 
-        if (controller.signal.aborted) {
-          return;
-        }
+    try {
+      const result = await fetchFunctionRef.current(controller.signal);
 
-        if (result.success) {
-          setData(result.data);
-          setError(null);
-        } else if (result.status !== 499) {
-          setError(result.error);
-        }
-      } catch (err: unknown) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        setError(err instanceof Error ? err.message : "Request failed");
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      }
-    };
-
-    Promise.resolve().then(() => {
       if (controller.signal.aborted) {
         return;
       }
 
-      if (isRefresh) {
-        setRefreshing(true);
-      } else {
-        setLoading(true);
+      if (result.success) {
+        setData(result.data);
+        setError(null);
+      } else if (result.status !== 499) {
+        setError(result.error);
       }
-      setError(null);
-      executeFetch();
+    } catch (err: unknown) {
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setError(err instanceof Error ? err.message : "Request failed");
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, []);
+
+  const refetch = useCallback(() => {
+    if (!enabled) return;
+    startFetch(true);
+  }, [enabled, startFetch]);
+
+  useEffect(() => {
+    if (!enabled) {
+      return;
+    }
+
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        startFetch(false);
+      }
     });
 
     return () => {
-      controller.abort();
+      cancelled = true;
+      controllerRef.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, refreshTrigger, ...deps]);
+  }, [enabled, startFetch, ...deps]);
 
   return {
     data,
@@ -110,4 +109,3 @@ export function useFetch<T>(
     refetch,
   };
 }
-

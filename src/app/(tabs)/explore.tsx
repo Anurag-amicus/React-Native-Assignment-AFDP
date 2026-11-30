@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import {
   FlatList,
   Platform,
@@ -20,6 +20,7 @@ import { ProductGridSkeleton } from "@/components/products/ProductCardSkeleton";
 import ErrorView from "@/components/common/ErrorView";
 import { productService } from "@/services/productService";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useFetch } from "@/hooks/useFetch";
 import type { Product } from "@/types/product";
 import type { SortDirection, SortOption } from "@/types/filter";
 import { colors } from "@/theme/colors";
@@ -27,16 +28,6 @@ import { colors } from "@/theme/colors";
 export default function ExploreScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string; search?: string }>();
-
-  // Master product catalog & categories from API
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-
-  // Loading, error, and refresh states
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [retryKey, setRetryKey] = useState(0);
 
   // Modals state
   const [filterOpen, setFilterOpen] = useState(false);
@@ -58,54 +49,26 @@ export default function ExploreScreen() {
   const [selectedSort, setSelectedSort] = useState<SortOption | null>(null);
   const [selectedDirection, setSelectedDirection] = useState<SortDirection>("asc");
 
-  // Load Categories & Products on mount / refresh
-  useEffect(() => {
-    const controller = new AbortController();
-    let isCurrent = true;
+  // Master product catalog & categories from API
+  const { data: categoriesData, refetch: refetchCategories } = useFetch<
+    string[]
+  >((signal) => productService.getCategories({ signal }));
 
-    async function fetchData() {
-      try {
-        if (!refreshing) {
-          setLoading(true);
-        }
-        setError(null);
+  const {
+    data: productsData,
+    loading,
+    refreshing,
+    error,
+    refetch: refetchProducts,
+  } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
+    productService.getProducts(undefined, { signal })
+  );
 
-        const [catRes, prodRes] = await Promise.all([
-          productService.getCategories({ signal: controller.signal }),
-          productService.getProducts(undefined, { signal: controller.signal }),
-        ]);
-
-        if (!isCurrent) return;
-
-        if (catRes.success) {
-          setCategories(catRes.data);
-        }
-
-        if (prodRes.success) {
-          setAllProducts(prodRes.data.products);
-          setError(null);
-        } else if (prodRes.status !== 499) {
-          setError(prodRes.error || "Failed to load products. Please check your connection.");
-        }
-      } catch (err) {
-        if (isCurrent && !(err instanceof Error && err.name === "AbortError")) {
-          setError("An unexpected network error occurred.");
-        }
-      } finally {
-        if (isCurrent) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      }
-    }
-
-    fetchData();
-
-    return () => {
-      isCurrent = false;
-      controller.abort();
-    };
-  }, [retryKey, refreshing]);
+  const categories = categoriesData ?? [];
+  const allProducts = useMemo(
+    () => productsData?.products ?? [],
+    [productsData]
+  );
 
   // Combined In-Memory Filter & Sort 
   const filteredProducts = useMemo(() => {
@@ -153,9 +116,9 @@ export default function ExploreScreen() {
   }, [allProducts, debouncedSearch, selectedCategory, selectedSort, selectedDirection]);
 
   const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    setRetryKey((prev) => prev + 1);
-  }, []);
+    refetchCategories();
+    refetchProducts();
+  }, [refetchCategories, refetchProducts]);
 
   const handleCategorySelect = (category: string | null) => {
     router.setParams({ category: category || undefined });

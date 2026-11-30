@@ -1,18 +1,49 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import HeroSection from "@/components/home/HeroSection";
 import FeaturedSection from "@/components/home/FeaturedSection";
 import CategorySection from "@/components/home/CategorySection";
 import SearchBar from "@/components/layout/SearchBar";
+import { useFetch } from "@/hooks/useFetch";
+import { productService } from "@/services/productService";
+import type { Product } from "@/types/product";
 import { colors } from "@/theme/colors";
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-  const [refreshKey, setRefreshKey] = useState(0);
-  const pendingRefreshes = useRef(0);
+
+  const {
+    data: categoriesData,
+    loading: categoriesLoading,
+    refreshing: categoriesRefreshing,
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useFetch<string[]>((signal) => productService.getCategories({ signal }));
+
+  const {
+    data: productsData,
+    loading: productsLoading,
+    refreshing: productsRefreshing,
+    error: productsError,
+    refetch: refetchProducts,
+  } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
+    productService.getProducts({}, { signal })
+  );
+
+  const categories = categoriesData ?? [];
+  const featuredProducts = useMemo(
+    () => (productsData?.products ?? []).slice(0, 8),
+    [productsData]
+  );
+
+  const refreshing = categoriesRefreshing || productsRefreshing;
+
+  const handleRefresh = useCallback(() => {
+    refetchCategories();
+    refetchProducts();
+  }, [refetchCategories, refetchProducts]);
 
   const handleSearchSubmit = useCallback(() => {
     const trimmed = searchQuery.trim();
@@ -25,20 +56,6 @@ export default function HomeScreen() {
       router.push("/explore");
     }
   }, [router, searchQuery]);
-
-  const handleRefresh = useCallback(() => {
-    pendingRefreshes.current = 2;
-    setRefreshing(true);
-    setRefreshKey((prev) => prev + 1);
-  }, []);
-
-  const handleSectionComplete = useCallback(() => {
-    if (pendingRefreshes.current <= 0) return;
-    pendingRefreshes.current -= 1;
-    if (pendingRefreshes.current === 0) {
-      setRefreshing(false);
-    }
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -71,14 +88,16 @@ export default function HomeScreen() {
 
         {/* 2. Shop by Category Visual Cards */}
         <CategorySection
-          refreshKey={refreshKey}
-          onRefreshComplete={handleSectionComplete}
+          categories={categories}
+          loading={categoriesLoading}
+          error={categoriesError}
         />
 
         {/* 3. Featured Products Horizontal Strip */}
         <FeaturedSection
-          refreshKey={refreshKey}
-          onRefreshComplete={handleSectionComplete}
+          products={featuredProducts}
+          loading={productsLoading}
+          error={productsError}
         />
       </ScrollView>
     </View>
@@ -99,4 +118,3 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
 });
-

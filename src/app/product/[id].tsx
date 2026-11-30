@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -15,6 +15,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ErrorView from "@/components/common/ErrorView";
 import QuantitySelector from "@/components/common/QuantitySelector";
 import { useCart } from "@/hooks/useCart";
+import { useFetch } from "@/hooks/useFetch";
 import { productService } from "@/services/productService";
 import { colors } from "@/theme/colors";
 import type { Product } from "@/types/product";
@@ -23,59 +24,19 @@ export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { addItem } = useCart();
-
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState(Boolean(id));
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(
-    id ? null : "Product not found."
-  );
-  const [refreshKey, setRefreshKey] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
-  useEffect(() => {
-    if (!id) return;
-
-    const controller = new AbortController();
-    let isCurrent = true;
-
-    async function fetchProduct() {
-      try {
-        const res = await productService.getProductById(id, {
-          signal: controller.signal,
-        });
-        if (!isCurrent) return;
-
-        if (res.success) {
-          setProduct(res.data);
-          setError(null);
-        } else if (res.status !== 499) {
-          setError(res.error || "Failed to load product details.");
-        }
-      } catch (err) {
-        if (isCurrent && !(err instanceof Error && err.name === "AbortError")) {
-          setError("Network error loading product details.");
-        }
-      } finally {
-        if (isCurrent) {
-          setLoading(false);
-          setRefreshing(false);
-        }
-      }
-    }
-
-    fetchProduct();
-
-    return () => {
-      isCurrent = false;
-      controller.abort();
-    };
-  }, [id, refreshKey]);
-
-  const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    setRefreshKey((prev) => prev + 1);
-  }, []);
+  const {
+    data: product,
+    loading,
+    refreshing,
+    error,
+    refetch,
+  } = useFetch<Product>(
+    (signal) => productService.getProductById(id!, { signal }),
+    [id],
+    { enabled: Boolean(id) }
+  );
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -125,7 +86,7 @@ export default function ProductDetailScreen() {
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
-              onRefresh={handleRefresh}
+              onRefresh={refetch}
               tintColor={colors.orange}
               colors={[colors.orange]}
             />

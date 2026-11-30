@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   FlatList,
   Pressable,
@@ -14,63 +14,25 @@ import {
   ProductCardSkeleton,
   usePulseAnimation,
 } from "@/components/products/ProductCardSkeleton";
-import { productService } from "@/services/productService";
 import ErrorView from "@/components/common/ErrorView";
 import type { Product } from "@/types/product";
 import { colors } from "@/theme/colors";
 
 interface FeaturedSectionProps {
-  refreshKey?: number;
-  onRefreshComplete?: () => void;
+  products: Product[];
+  loading: boolean;
+  error: string | null;
 }
 
 export default function FeaturedSection({
-  refreshKey = 0,
-  onRefreshComplete,
+  products,
+  loading,
+  error,
 }: FeaturedSectionProps) {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const pulseAnim = usePulseAnimation();
   const router = useRouter();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    let isCurrent = true;
-
-    async function fetchFeatured() {
-      try {
-        const res = await productService.getProducts({}, { signal: controller.signal });
-        if (!isCurrent) return;
-        if (res.success) {
-          setProducts(res.data.products.slice(0, 8));
-          setError(null);
-        } else if (res.status !== 499) {
-          setError(res.error || "Failed to load featured products");
-        }
-      } catch (err) {
-        if (isCurrent && !(err instanceof Error && err.name === "AbortError")) {
-          setError("Network error loading featured products");
-        }
-      } finally {
-        if (isCurrent) {
-          setLoading(false);
-          if (refreshKey > 0) {
-            onRefreshComplete?.();
-          }
-        }
-      }
-    }
-
-    fetchFeatured();
-
-    return () => {
-      isCurrent = false;
-      controller.abort();
-    };
-  }, [refreshKey, onRefreshComplete]);
-
-  if (loading) {
+  if (loading && products.length === 0) {
     return (
       <View style={styles.container}>
         <View style={styles.headerRow}>

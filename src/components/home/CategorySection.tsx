@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import {
   FlatList,
   Pressable,
@@ -12,7 +12,6 @@ import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ErrorView from "@/components/common/ErrorView";
-import { productService } from "@/services/productService";
 import { colors } from "@/theme/colors";
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
@@ -58,56 +57,19 @@ const DEFAULT_META: CategoryMeta = {
 };
 
 interface CategorySectionProps {
-  refreshKey?: number;
-  onRefreshComplete?: () => void;
+  categories: string[];
+  loading: boolean;
+  error: string | null;
 }
 
 export default function CategorySection({
-  refreshKey = 0,
-  onRefreshComplete,
+  categories,
+  loading,
+  error,
 }: CategorySectionProps) {
-  const [categories, setCategories] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  useEffect(() => {
-    const controller = new AbortController();
-    let isCurrent = true;
-
-    async function fetchCategories() {
-      try {
-        const res = await productService.getCategories({ signal: controller.signal });
-        if (!isCurrent) return;
-        if (res.success) {
-          setCategories(res.data);
-          setError(null);
-        } else if (res.status !== 499) {
-          setError(res.error || "Failed to load categories");
-        }
-      } catch (err) {
-        if (isCurrent && !(err instanceof Error && err.name === "AbortError")) {
-          setError("Failed to load categories");
-        }
-      } finally {
-        if (isCurrent) {
-          setLoading(false);
-          if (refreshKey > 0) {
-            onRefreshComplete?.();
-          }
-        }
-      }
-    }
-
-    fetchCategories();
-
-    return () => {
-      isCurrent = false;
-      controller.abort();
-    };
-  }, [refreshKey, onRefreshComplete]);
-
-  if (loading) {
+  if (loading && categories.length === 0) {
     return (
       <View style={styles.container}>
         <View style={styles.headerRow}>
