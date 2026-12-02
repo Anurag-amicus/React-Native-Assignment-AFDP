@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { memo, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -11,10 +11,11 @@ import { useRouter } from "expo-router";
 import type { Product } from "@/types/product";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
+import Card from "@/components/common/Card";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
-export function ProductCard({
+export const ProductCard = memo(function ProductCard({
   id,
   name,
   category,
@@ -45,7 +46,7 @@ export function ProductCard({
   };
 
   return (
-    <View style={styles.card}>
+    <Card variant="elevated" style={styles.card}>
       <Pressable
         onPress={handleOpenDetails}
         style={styles.imageContainer}
@@ -106,24 +107,22 @@ export function ProductCard({
           <Text style={styles.addButtonText}>ADD TO CART</Text>
         </Pressable>
       </View>
-    </View>
+    </Card>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    backgroundColor: colors.white,
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
     borderRadius: 14,
-    borderWidth: 1,
     borderColor: "#f1f5f9",
     overflow: "hidden",
     marginBottom: 12,
     elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
-    shadowRadius: 5,
   },
   imageContainer: {
     width: "100%",

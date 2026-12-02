@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { Alert, FlatList, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { CartCheckoutBar } from "@/components/cart/CartCheckoutBar";
@@ -7,27 +7,31 @@ import { EmptyCartState } from "@/components/cart/EmptyCartState";
 import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
+import { getShippingCost } from "@/types/checkout";
 
 export default function CartScreen() {
   const router = useRouter();
   const { items, totalItems, subtotal, updateQuantity, removeItem } = useCart();
 
-  const handleRemoveItem = (id: number, name: string) => {
-    Alert.alert("Remove Item", `Remove ${name} from your cart?`, [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Remove",
-        style: "destructive",
-        onPress: () => removeItem(id),
-      },
-    ]);
-  };
+  const handleRemoveItem = useCallback(
+    (id: number, name: string) => {
+      Alert.alert("Remove Item", `Remove ${name} from your cart?`, [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: () => removeItem(id),
+        },
+      ]);
+    },
+    [removeItem]
+  );
 
   const handleCheckout = () => {
     router.push("/checkout" as never);
   };
 
-  const shippingCost = subtotal > 4000 || subtotal === 0 ? 0 : 99;
+  const shippingCost = getShippingCost("standard", subtotal);
   const total = subtotal + shippingCost;
 
   if (items.length === 0) {
@@ -44,7 +48,9 @@ export default function CartScreen() {
         ListHeaderComponent={
           <View style={styles.headerRow}>
             <Text style={styles.screenTitle}>Shopping Cart</Text>
-            <Text style={styles.itemCountText}>{totalItems} items</Text>
+            <Text style={styles.itemCountText}>
+              {totalItems} {totalItems === 1 ? "item" : "items"}
+            </Text>
           </View>
         }
         renderItem={({ item }) => (

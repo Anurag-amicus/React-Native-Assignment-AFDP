@@ -14,5 +14,3 @@ export const colors = {
   white: "#ffffff",
 } as const;
 
-export type ColorToken = keyof typeof colors;
-

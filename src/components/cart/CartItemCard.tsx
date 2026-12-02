@@ -1,4 +1,4 @@
-import React from "react";
+import React, { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
@@ -12,7 +12,7 @@ interface CartItemCardProps {
   onRemove: (id: number, name: string) => void;
 }
 
-export function CartItemCard({
+export const CartItemCard = memo(function CartItemCard({
   item,
   onQuantityChange,
   onRemove,
@@ -65,7 +65,7 @@ export function CartItemCard({
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   cartCard: {

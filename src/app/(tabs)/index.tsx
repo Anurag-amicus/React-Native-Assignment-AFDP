@@ -29,7 +29,7 @@ export default function HomeScreen() {
     error: productsError,
     refetch: refetchProducts,
   } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
-    productService.getProducts({}, { signal })
+    productService.getProducts({ signal })
   );
 
   const categories = categoriesData ?? [];

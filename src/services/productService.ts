@@ -1,10 +1,6 @@
 import { apiRequest } from "./apiClient";
 import type { ApiResult } from "@/types/api";
-import type {
-  Product,
-  ProductQueryParams,
-  ProductResponse,
-} from "@/types/product";
+import type { Product, ProductResponse } from "@/types/product";
 
 function transformProductResponse(item: ProductResponse): Product {
   return {
@@ -29,11 +25,9 @@ class ProductService {
   }
 
   /**
-   * GET /products with client-side searching, filtering, and sorting
-   * Returns ApiResult without throwing
+   * GET /products - Returns ApiResult without throwing
    */
   async getProducts(
-    params?: ProductQueryParams,
     options?: RequestInit
   ): Promise<ApiResult<{ products: Product[]; totalRecords: number }>> {
     const res = await apiRequest<ProductResponse[]>(
@@ -45,53 +39,13 @@ class ProductService {
       return res;
     }
 
-    let list = res.data.map(transformProductResponse);
-
-    if (!params) {
-      return {
-        success: true,
-        data: { products: list, totalRecords: list.length },
-      };
-    }
-
-    // 1. Search filter
-    if (params.search && params.search.trim() !== "") {
-      const q = params.search.trim().toLowerCase();
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
-      );
-    }
-
-    // 2. Category filter (direct string matching)
-    if (params.category && params.category.trim() !== "") {
-      const cat = params.category.trim().toLowerCase();
-      list = list.filter((p) => p.category.toLowerCase() === cat);
-    }
-
-    // 3. Sorting
-    if (params.sortBy) {
-      const order = params.sortOrder === "desc" ? -1 : 1;
-      list.sort((a, b) => {
-        if (params.sortBy === "name") {
-          return a.name.localeCompare(b.name) * order;
-        }
-        if (params.sortBy === "price") {
-          return (a.price - b.price) * order;
-        }
-        if (params.sortBy === "rating") {
-          return (a.rating - b.rating) * order;
-        }
-        return 0;
-      });
-    }
+    const products = res.data.map(transformProductResponse);
 
     return {
       success: true,
       data: {
-        products: list,
-        totalRecords: list.length,
+        products,
+        totalRecords: products.length,
       },
     };
   }

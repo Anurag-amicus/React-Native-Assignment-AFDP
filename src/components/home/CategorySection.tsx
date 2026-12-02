@@ -11,6 +11,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import Card from "@/components/common/Card";
 import ErrorView from "@/components/common/ErrorView";
 import { colors } from "@/theme/colors";
 
@@ -148,42 +149,44 @@ export default function CategorySection({
             <Pressable
               onPress={() => handleCategoryPress(item)}
               style={({ pressed }) => [
-                styles.categoryCard,
+                styles.categoryPressable,
                 pressed && styles.categoryCardPressed,
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Shop ${item} category`}
             >
-              <Image
-                source={{ uri: meta.imageUrl }}
-                style={styles.cardImage}
-                contentFit="cover"
-                transition={200}
-                cachePolicy="memory-disk"
-              />
+              <Card variant="elevated" style={styles.categoryCard}>
+                <Image
+                  source={{ uri: meta.imageUrl }}
+                  style={styles.cardImage}
+                  contentFit="cover"
+                  transition={200}
+                  cachePolicy="memory-disk"
+                />
 
-              <LinearGradient
-                colors={[
-                  "rgba(15, 23, 42, 0.15)",
-                  "rgba(15, 23, 42, 0.45)",
-                  "rgba(15, 23, 42, 0.85)",
-                ]}
-                locations={[0, 0.5, 1]}
-                style={styles.scrimGradient}
-              />
+                <LinearGradient
+                  colors={[
+                    "rgba(15, 23, 42, 0.15)",
+                    "rgba(15, 23, 42, 0.45)",
+                    "rgba(15, 23, 42, 0.85)",
+                  ]}
+                  locations={[0, 0.5, 1]}
+                  style={styles.scrimGradient}
+                />
 
-              <View style={styles.iconCircle}>
-                <Ionicons name={meta.icon} size={16} color={colors.orange} />
-              </View>
+                <View style={styles.iconCircle}>
+                  <Ionicons name={meta.icon} size={16} color={colors.orange} />
+                </View>
 
-              <View style={styles.textContainer}>
-                <Text style={styles.categoryName} numberOfLines={1}>
-                  {item.charAt(0).toUpperCase() + item.slice(1)}
-                </Text>
-                <Text style={styles.categorySubtitle} numberOfLines={1}>
-                  {meta.subtitle}
-                </Text>
-              </View>
+                <View style={styles.textContainer}>
+                  <Text style={styles.categoryName} numberOfLines={1}>
+                    {item.charAt(0).toUpperCase() + item.slice(1)}
+                  </Text>
+                  <Text style={styles.categorySubtitle} numberOfLines={1}>
+                    {meta.subtitle}
+                  </Text>
+                </View>
+              </Card>
             </Pressable>
           );
         }}
@@ -233,19 +236,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
+  categoryPressable: {
+    borderRadius: 16,
+  },
   categoryCard: {
     width: 136,
     height: 168,
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
     borderRadius: 16,
     overflow: "hidden",
     position: "relative",
     backgroundColor: "#1e293b",
-    borderWidth: 1,
     borderColor: "#e2e8f0",
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
     shadowRadius: 6,
   },
   skeletonCard: {

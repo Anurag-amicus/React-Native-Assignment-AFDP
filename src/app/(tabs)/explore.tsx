@@ -61,7 +61,7 @@ export default function ExploreScreen() {
     error,
     refetch: refetchProducts,
   } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
-    productService.getProducts(undefined, { signal })
+    productService.getProducts({ signal })
   );
 
   const categories = categoriesData ?? [];
