@@ -176,15 +176,14 @@ Use `useEffect` and `fetch`/Axios to load products from API with loading, error 
 2. **Live REST API Integration ([`src/services/productService.ts`](src/services/productService.ts)):**
    - Directly fetches live catalog data from FakeStore API (`https://fakestoreapi.com/products` and `https://fakestoreapi.com/products/categories`).
    - Maps raw `ProductResponse` DTOs into clean domain `Product` models with INR price scaling.
-   - Executes client-side multi-faceted filtering (string category matching, price range, rating threshold) and multi-field sorting on the fetched product array.
    - Returns structured `ApiResult` directly without throwing uncaught exceptions.
 
 3. **Animated Skeleton Loading Cards ([`src/components/products/ProductCardSkeleton.tsx`](src/components/products/ProductCardSkeleton.tsx)):**
    - Native animated looping pulse skeleton card replicating the exact visual layout and dimensions of `ProductCard` (image placeholder, category badge, 2-line title, price, and action button).
    - Provides `ProductGridSkeleton` for 2-column virtualized list loading, eliminating jarring spinners.
 
-4. **Error & Retry Handling ([`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx)):**
-   - User-friendly error view displaying an alert circle icon, clear status message, and an interactive **"Try Again"** button to retry failed requests.
+4. **Error Handling ([`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx)):**
+   - User-friendly `ErrorView` displaying an alert circle icon and clear status message guiding users to pull down to refresh.
 
 5. **Pull-to-Refresh Functionality:**
    - Native `RefreshControl` integrated into the Explore screen's `FlatList` with brand color palette (`colors.orange`), allowing smooth pull-down refreshes without unmounting the list or interrupting user flow.
@@ -412,7 +411,7 @@ src/
 │   └── useFetch.ts              # Generic API fetching hook with AbortController & refetch
 ├── services/
 │   ├── apiClient.ts             # Lightweight fetch wrapper with AbortError handling & ApiResult
-│   └── productService.ts        # Async service layer for fetching, filtering & sorting
+│   └── productService.ts        # Async service layer for fetching & mapping API products
 ├── theme/
 │   └── colors.ts                # Centralized color tokens
 ├── types/
@@ -422,7 +421,7 @@ src/
 │   ├── cart.ts                  # CartItem, CartProduct & CartContextValue types
 │   ├── checkout.ts              # Shipping method options, form values & errors
 │   ├── filter.ts                # Filter props, ranges, sort options & directions
-│   └── product.ts               # Product, ProductResponse & query params
+│   └── product.ts               # Product & ProductResponse domain/DTO types
 └── utils/
     └── checkoutValidation.ts    # Field-level & full shipping form validation helpers
 ```
