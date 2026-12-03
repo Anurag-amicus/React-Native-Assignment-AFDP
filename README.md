@@ -356,21 +356,77 @@ Create reusable custom hooks for cart state, API fetching, and debounced search,
 
 ---
 
+### Assignment 15 — Authentication Flow & Protected Routes
+
+**Problem Statement:**
+Implement Login, Logout, and Protected Routes using Context API and React Navigation / Expo Router.
+
+**Key Deliverables & Implementation:**
+
+1. **`AuthContext` & `useAuth` ([`src/context/AuthContext.tsx`](src/context/AuthContext.tsx), [`src/hooks/useAuth.ts`](src/hooks/useAuth.ts), [`src/types/auth.ts`](src/types/auth.ts)):**
+   - Manages `accessToken`, `user`, `isAuthenticated`, and `pendingRedirect` via `useReducer` (`SIGN_IN`, `SIGN_OUT`, `SET_PENDING_REDIRECT`, `UPDATE_AVATAR`).
+   - Persists and clears the JWT `accessToken` using `expo-secure-store` (configured in [`app.json`](app.json)).
+
+2. **DummyJSON Auth Service ([`src/services/authService.ts`](src/services/authService.ts)):**
+   - Authenticates against `POST https://dummyjson.com/auth/login` via `apiRequest`, returning the `accessToken` and full user profile (`id`, `username`, `email`, `firstName`, `lastName`, `image`).
+
+3. **Login Screen ([`src/app/login.tsx`](src/app/login.tsx)):**
+   - Android-focused `KeyboardAvoidingView` + `ScrollView` (`keyboardShouldPersistTaps="handled"`) + outside-tap dismissal.
+   - Controlled Username & Password inputs with show/hide password toggle, inline validation, API error banner, focus chaining, and a 1-tap **Quick Demo Login** (`emilys` / `emilyspass`).
+
+4. **Navigation Guards & Post-Login Redirect ([`src/app/_layout.tsx`](src/app/_layout.tsx)):**
+   - Uses Expo Router `<Stack.Protected>` to guard `/checkout` (`guard={isAuthenticated}`) and `/login` (`guard={!isAuthenticated}`).
+   - Unauthenticated checkout attempts from [`src/app/(tabs)/cart.tsx`](src/app/(tabs)/cart.tsx) route to `/login` and automatically redirect to `/checkout` upon sign-in; [`src/app/(tabs)/profile.tsx`](src/app/(tabs)/profile.tsx) displays either a guest Sign In card or the authenticated user profile with working Sign Out.
+
+---
+
+### Assignment 16 — Global Cart Context (`useReducer` + `AsyncStorage`)
+
+**Problem Statement:**
+Persist cart globally using Context API + `useReducer` + `AsyncStorage`.
+
+**Key Deliverables & Implementation:**
+
+1. **Reducer Pattern ([`src/context/CartContext.tsx`](src/context/CartContext.tsx), [`src/types/cart.ts`](src/types/cart.ts)):**
+   - Uses `useReducer(cartReducer, INITIAL_CART_STATE)` with strongly typed `CartState` (`items`, `isHydrated`) and `CartAction` (`HYDRATE_CART`, `ADD_ITEM`, `UPDATE_QUANTITY`, `REMOVE_ITEM`, `CLEAR_CART`).
+
+2. **Global State & `AsyncStorage` Persistence:**
+   - Hydrates saved items from `@react-native-async-storage/async-storage` (`@online_express_cart`) on mount and persists updates after hydration.
+   - Exposes `items`, `totalItems` (`items.length`), `subtotal`, and memoized dispatch actions via `useCart()`.
+
+---
+
+### Assignment 17 — Checkout Flow Integration
+
+**Problem Statement:**
+Integrate cart data, shipping form, and order placement flow.
+
+**Key Deliverables & Implementation:**
+
+1. **Cart & Order Summary Integration ([`src/app/checkout.tsx`](src/app/checkout.tsx), [`src/components/cart/OrderSummaryCard.tsx`](src/components/cart/OrderSummaryCard.tsx)):**
+   - Reads live `items`, `subtotal`, and `clearCart` from `useCart()`, dynamically updating delivery cost (`getShippingCost`) and total payable as the user switches shipping methods.
+
+2. **Order Placement & Navigation Flow:**
+   - Validates controlled shipping fields, places the order on **PLACE ORDER**, clears the cart via `clearCart()`, displays an **Order Confirmed** summary with generated order ID, and routes back to Home (`/(tabs)`).
+
+---
+
 ## 📁 Project Structure
 
 ```text
 src/
 ├── app/
-│   ├── _layout.tsx              # Root Stack navigation wrapped in CartProvider + TopAppBar
+│   ├── _layout.tsx              # Root Stack with AuthProvider, CartProvider, TopAppBar & Stack.Protected
 │   ├── (tabs)/                  # Native bottom tab navigator
 │   │   ├── _layout.tsx          # 4-tab bar (Home, Explore, Cart with badge, Profile)
 │   │   ├── index.tsx            # Home screen (SearchBar, Hero, Categories, Featured + pull-to-refresh)
 │   │   ├── explore.tsx          # Product catalog with search, filter/sort sheets & grid
-│   │   ├── cart.tsx             # Cart screen consuming useCart
-│   │   └── profile.tsx          # Profile screen with account settings
+│   │   ├── cart.tsx             # Cart screen consuming useCart & guarded checkout navigation
+│   │   └── profile.tsx          # Guest Sign In card or authenticated user profile + Sign Out
 │   ├── product/
 │   │   └── [id].tsx             # Dynamic Product Details screen (useFetch + getProductById)
-│   ├── checkout.tsx             # Checkout shipping form, shipping methods & confirmation
+│   ├── checkout.tsx             # Protected checkout shipping form, shipping methods & confirmation
+│   ├── login.tsx                # Login screen with DummyJSON auth & Quick Demo Login
 │   └── welcome.tsx              # Welcome screen
 ├── components/
 │   ├── cart/
@@ -404,21 +460,25 @@ src/
 │       ├── ProductCardSkeleton.tsx   # Pulsing animated skeleton loading card & grid
 │       └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
 ├── context/
-│   └── CartContext.tsx          # Global cart state provider with AsyncStorage persistence
+│   ├── AuthContext.tsx          # Auth state provider (useReducer + SecureStore token storage)
+│   └── CartContext.tsx          # Global cart state provider (useReducer + AsyncStorage persistence)
 ├── hooks/
+│   ├── useAuth.ts               # Custom hook for consuming AuthContext
 │   ├── useCart.ts               # Custom hook for consuming CartContext
 │   ├── useDebounce.ts           # Reusable generic debounce hook with timer cleanup
 │   └── useFetch.ts              # Generic API fetching hook with AbortController & refetch
 ├── services/
 │   ├── apiClient.ts             # Lightweight fetch wrapper with AbortError handling & ApiResult
+│   ├── authService.ts           # DummyJSON authentication service (POST /auth/login)
 │   └── productService.ts        # Async service layer for fetching & mapping API products
 ├── theme/
 │   └── colors.ts                # Centralized color tokens
 ├── types/
 │   ├── api.ts                   # ApiResult, ApiSuccess, ApiFailure discriminated union
+│   ├── auth.ts                  # AuthUser, AuthState, AuthAction & AuthContextValue types
 │   ├── button.ts                # Button types, sizes, variants & styles
 │   ├── card.ts                  # Card types, variants & styles
-│   ├── cart.ts                  # CartItem, CartProduct & CartContextValue types
+│   ├── cart.ts                  # CartItem, CartState, CartAction & CartContextValue types
 │   ├── checkout.ts              # Shipping method options, form values & errors
 │   ├── filter.ts                # Filter props, ranges, sort options & directions
 │   └── product.ts               # Product & ProductResponse domain/DTO types
