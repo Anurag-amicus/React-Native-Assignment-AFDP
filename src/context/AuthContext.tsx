@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useMemo, useReducer } from "react";
+import type { Href } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { authService } from "@/services/authService";
 import type {
@@ -90,7 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: "SIGN_OUT" });
   }, []);
 
-  const setPendingRedirect = useCallback((path: string | null) => {
+  const setPendingRedirect = useCallback((path: Href | null) => {
     dispatch({ type: "SET_PENDING_REDIRECT", payload: path });
   }, []);
 

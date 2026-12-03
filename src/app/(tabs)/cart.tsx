@@ -32,10 +32,10 @@ export default function CartScreen() {
   const handleCheckout = () => {
     if (!isAuthenticated) {
       setPendingRedirect("/checkout");
-      router.push("/login" as never);
+      router.push("/login");
       return;
     }
-    router.push("/checkout" as never);
+    router.push("/checkout");
   };
 
   const shippingCost = getShippingCost("standard", subtotal);

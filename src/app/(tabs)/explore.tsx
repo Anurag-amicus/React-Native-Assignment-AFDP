@@ -50,19 +50,23 @@ export default function ExploreScreen() {
   const [selectedDirection, setSelectedDirection] = useState<SortDirection>("asc");
 
   // Master product catalog & categories from API
-  const { data: categoriesData, refetch: refetchCategories } = useFetch<
-    string[]
-  >((signal) => productService.getCategories({ signal }));
+  const {
+    data: categoriesData,
+    refreshing: categoriesRefreshing,
+    refetch: refetchCategories,
+  } = useFetch<string[]>((signal) => productService.getCategories({ signal }));
 
   const {
     data: productsData,
     loading,
-    refreshing,
+    refreshing: productsRefreshing,
     error,
     refetch: refetchProducts,
   } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
     productService.getProducts({ signal })
   );
+
+  const refreshing = categoriesRefreshing || productsRefreshing;
 
   const categories = categoriesData ?? [];
   const allProducts = useMemo(
@@ -133,12 +137,12 @@ export default function ExploreScreen() {
     setSelectedDirection("asc");
   };
 
-  const handleResetAllFilters = () => {
+  const handleResetAllFilters = useCallback(() => {
     setSearchQuery("");
     setSelectedSort(null);
     setSelectedDirection("asc");
     router.setParams({ category: undefined, search: undefined });
-  };
+  }, [router]);
 
   const renderHeader = () => (
     <View style={styles.headerControls}>
@@ -172,7 +176,7 @@ export default function ExploreScreen() {
     </View>
   );
 
-  const renderEmpty = () => {
+  const renderEmpty = useCallback(() => {
     if (loading && !refreshing) {
       return <ProductGridSkeleton count={6} />;
     }
@@ -201,7 +205,24 @@ export default function ExploreScreen() {
         )}
       </View>
     );
-  };
+  }, [
+    loading,
+    refreshing,
+    error,
+    searchQuery,
+    selectedCategory,
+    selectedSort,
+    handleResetAllFilters,
+  ]);
+
+  const renderItem = useCallback(
+    ({ item }: { item: Product }) => (
+      <View style={styles.cardWrapper}>
+        <ProductCard {...item} />
+      </View>
+    ),
+    []
+  );
 
   return (
     <View style={styles.container}>
@@ -229,11 +250,7 @@ export default function ExploreScreen() {
             colors={[colors.orange]}
           />
         }
-        renderItem={({ item }) => (
-          <View style={styles.cardWrapper}>
-            <ProductCard {...item} />
-          </View>
-        )}
+        renderItem={renderItem}
       />
 
       <FilterBottomSheet

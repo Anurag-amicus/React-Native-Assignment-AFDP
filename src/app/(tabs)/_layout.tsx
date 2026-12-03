@@ -1,7 +1,8 @@
 import React from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import TopAppBar from "@/components/layout/TopAppBar";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
@@ -9,7 +10,9 @@ export default function TabLayout() {
   const { totalItems } = useCart();
 
   return (
-    <Tabs
+    <View style={{ flex: 1 }}>
+      <TopAppBar />
+      <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.orange,
@@ -94,6 +97,7 @@ export default function TabLayout() {
         }}
       />
     </Tabs>
+    </View>
   );
 }
 

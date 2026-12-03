@@ -30,7 +30,7 @@ export const ProductCard = memo(function ProductCard({
 
   const handleOpenDetails = () => {
     router.push({
-      pathname: "/product/[id]" as never,
+      pathname: "/product/[id]",
       params: { id: String(id) },
     });
   };
@@ -198,12 +198,6 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: colors.charcoal,
     letterSpacing: -0.3,
-  },
-  unitPriceText: {
-    fontSize: 9.5,
-    fontWeight: "600",
-    color: colors.muted,
-    marginTop: 1,
   },
   addButton: {
     width: "100%",

@@ -10,10 +10,11 @@ import {
   View,
 } from "react-native";
 import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ErrorView from "@/components/common/ErrorView";
 import QuantitySelector from "@/components/common/QuantitySelector";
+import ScreenHeader from "@/components/layout/ScreenHeader";
 import { useCart } from "@/hooks/useCart";
 import { useFetch } from "@/hooks/useFetch";
 import { productService } from "@/services/productService";
@@ -22,7 +23,6 @@ import type { Product } from "@/types/product";
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
 
@@ -61,19 +61,7 @@ export default function ProductDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          style={styles.backButton}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={22} color={colors.charcoal} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Product Details</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title="Product Details" />
 
       {loading && !refreshing ? (
         <View style={styles.centerState}>
@@ -170,27 +158,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.charcoal,
-  },
-  headerSpacer: {
-    width: 30,
   },
   centerState: {
     flex: 1,

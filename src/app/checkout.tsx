@@ -14,6 +14,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
 import { FormField } from "@/components/checkout/FormField";
 import { ShippingMethodSelector } from "@/components/checkout/ShippingMethodSelector";
+import ScreenHeader from "@/components/layout/ScreenHeader";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 import {
@@ -177,19 +178,7 @@ export default function CheckoutScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View style={styles.header}>
-        <Pressable
-          onPress={() => router.back()}
-          style={styles.backButton}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Ionicons name="arrow-back" size={22} color={colors.charcoal} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Checkout & Shipping</Text>
-        <View style={styles.headerSpacer} />
-      </View>
+      <ScreenHeader title="Checkout & Shipping" />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
@@ -346,27 +335,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#f8fafc",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backButton: {
-    padding: 4,
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: colors.charcoal,
-  },
-  headerSpacer: {
-    width: 30,
   },
   scrollContent: {
     padding: 16,

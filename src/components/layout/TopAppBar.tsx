@@ -2,21 +2,14 @@ import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function TopAppBar() {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { totalItems } = useCart();
 
   return (
-    <>
-      <View style={[styles.safeAreaBar, { height: insets.top }]} />
-      <StatusBar style="light" />
-
-      <View style={styles.container}>
+    <View style={styles.container}>
         <View style={styles.topRow}>
           <Pressable
             onPress={() => router.push("/(tabs)")}
@@ -52,15 +45,10 @@ export default function TopAppBar() {
           </Pressable>
         </View>
       </View>
-    </>
   );
 }
 
 const styles = StyleSheet.create({
-  safeAreaBar: {
-    width: "100%",
-    backgroundColor: colors.orange,
-  },
   container: {
     width: "100%",
     backgroundColor: colors.white,

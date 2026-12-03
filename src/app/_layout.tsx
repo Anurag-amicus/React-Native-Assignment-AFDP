@@ -1,13 +1,15 @@
 import React, { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import TopAppBar from "@/components/layout/TopAppBar";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/theme/colors";
 
 function RootNavigator() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const { isAuthenticated, pendingRedirect, setPendingRedirect } = useAuth();
 
@@ -15,13 +17,14 @@ function RootNavigator() {
     if (isAuthenticated && pendingRedirect) {
       const target = pendingRedirect;
       setPendingRedirect(null);
-      router.push(target as never);
+      router.push(target);
     }
   }, [isAuthenticated, pendingRedirect, setPendingRedirect, router]);
 
   return (
     <View style={styles.container}>
-      <TopAppBar />
+      <View style={[styles.safeAreaBar, { height: insets.top }]} />
+      <StatusBar style="light" />
       <View style={styles.content}>
         <Stack
           screenOptions={{
@@ -60,6 +63,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.white,
+  },
+  safeAreaBar: {
+    width: "100%",
+    backgroundColor: colors.orange,
   },
   content: {
     flex: 1,

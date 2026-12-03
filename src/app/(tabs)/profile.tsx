@@ -29,7 +29,7 @@ export default function ProfileScreen() {
 
   const handleSignInPress = () => {
     setPendingRedirect(null);
-    router.push("/login" as never);
+    router.push("/login");
   };
 
   const handleSignOut = () => {
