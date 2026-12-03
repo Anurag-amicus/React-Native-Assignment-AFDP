@@ -7,8 +7,10 @@ import {
   Text,
   View,
 } from "react-native";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/theme/colors";
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
@@ -23,6 +25,12 @@ interface MenuItem {
 
 export default function ProfileScreen() {
   const router = useRouter();
+  const { user, isAuthenticated, signOut, setPendingRedirect } = useAuth();
+
+  const handleSignInPress = () => {
+    setPendingRedirect(null);
+    router.push("/login" as never);
+  };
 
   const handleSignOut = () => {
     Alert.alert("Sign Out", "Are you sure you want to sign out?", [
@@ -30,7 +38,9 @@ export default function ProfileScreen() {
       {
         text: "Sign Out",
         style: "destructive",
-        onPress: () => Alert.alert("Signed Out", "You have been signed out successfully."),
+        onPress: () => {
+          signOut();
+        },
       },
     ]);
   };
@@ -125,75 +135,122 @@ export default function ProfileScreen() {
     </View>
   );
 
+  const fullName = user ? `${user.firstName} ${user.lastName}`.trim() : "";
+  const initials = user
+    ? `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()
+    : "OE";
+
   return (
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
-      {/* 1. User Profile Header Card */}
-      <View style={styles.profileHeaderCard}>
-        <View style={styles.avatarCircle}>
-          <Text style={styles.avatarInitials}>AJ</Text>
-        </View>
+      {isAuthenticated && user ? (
+        <>
+          {/* 1. User Profile Header Card */}
+          <View style={styles.profileHeaderCard}>
+            <View style={styles.avatarCircle}>
+              {user.image ? (
+                <Image
+                  source={{ uri: user.image }}
+                  style={styles.avatarImage}
+                  contentFit="cover"
+                  transition={200}
+                />
+              ) : (
+                <Text style={styles.avatarInitials}>{initials}</Text>
+              )}
+            </View>
 
-        <View style={styles.userInfo}>
-          <View style={styles.nameRow}>
-            <Text style={styles.userName}>Alex Johnson</Text>
-            <View style={styles.memberBadge}>
-              <Ionicons name="star" size={10} color={colors.orange} />
-              <Text style={styles.memberBadgeText}>GOLD</Text>
+            <View style={styles.userInfo}>
+              <View style={styles.nameRow}>
+                <Text style={styles.userName}>{fullName}</Text>
+                <View style={styles.memberBadge}>
+                  <Ionicons name="star" size={10} color={colors.orange} />
+                  <Text style={styles.memberBadgeText}>GOLD</Text>
+                </View>
+              </View>
+              <Text style={styles.userEmail}>{user.email}</Text>
+              <Text style={styles.userHandle}>@{user.username}</Text>
             </View>
           </View>
-          <Text style={styles.userEmail}>alex.johnson@example.com</Text>
+
+          {/* 2. Quick Metrics Row */}
+          <View style={styles.statsRow}>
+            <Pressable
+              style={styles.statCard}
+              onPress={() => router.push("/explore")}
+            >
+              <Text style={styles.statNumber}>4</Text>
+              <Text style={styles.statLabel}>Orders</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.statCard}
+              onPress={() => router.push("/explore")}
+            >
+              <Text style={styles.statNumber}>12</Text>
+              <Text style={styles.statLabel}>Wishlist</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.statCard}
+              onPress={() =>
+                Alert.alert("Coupons", "You have 3 active coupons available!")
+              }
+            >
+              <Text style={styles.statNumber}>3</Text>
+              <Text style={styles.statLabel}>Coupons</Text>
+            </Pressable>
+          </View>
+
+          {/* 3. Account Menu */}
+          {renderSection("MY ACCOUNT", accountItems)}
+        </>
+      ) : (
+        <View style={styles.guestCard}>
+          <View style={styles.guestIconCircle}>
+            <Ionicons name="person-outline" size={32} color={colors.orange} />
+          </View>
+          <Text style={styles.guestTitle}>Sign in to Your Account</Text>
+          <Text style={styles.guestSubtitle}>
+            Sign in to view your profile, manage addresses, and complete checkout.
+          </Text>
+          <Pressable
+            onPress={handleSignInPress}
+            style={({ pressed }) => [
+              styles.signInButton,
+              pressed && styles.signInButtonPressed,
+            ]}
+            accessibilityRole="button"
+            accessibilityLabel="Sign in"
+          >
+            <Ionicons name="log-in-outline" size={18} color={colors.white} />
+            <Text style={styles.signInButtonText}>SIGN IN</Text>
+          </Pressable>
         </View>
-      </View>
+      )}
 
-      {/* 2. Quick Metrics Row */}
-      <View style={styles.statsRow}>
-        <Pressable
-          style={styles.statCard}
-          onPress={() => router.push("/explore")}
-        >
-          <Text style={styles.statNumber}>4</Text>
-          <Text style={styles.statLabel}>Orders</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.statCard}
-          onPress={() => router.push("/explore")}
-        >
-          <Text style={styles.statNumber}>12</Text>
-          <Text style={styles.statLabel}>Wishlist</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.statCard}
-          onPress={() => Alert.alert("Coupons", "You have 3 active coupons available!")}
-        >
-          <Text style={styles.statNumber}>3</Text>
-          <Text style={styles.statLabel}>Coupons</Text>
-        </Pressable>
-      </View>
-
-      {/* 3. Grouped Action Menus */}
-      {renderSection("MY ACCOUNT", accountItems)}
+      {/* Preferences & Support Menus */}
       {renderSection("PREFERENCES", preferenceItems)}
       {renderSection("SUPPORT & LEGAL", supportItems)}
 
-      {/* 4. Sign Out Button */}
-      <Pressable
-        style={({ pressed }) => [
-          styles.signOutButton,
-          pressed && styles.signOutButtonPressed,
-        ]}
-        onPress={handleSignOut}
-        accessibilityRole="button"
-        accessibilityLabel="Sign out"
-      >
-        <Ionicons name="log-out-outline" size={18} color="#ef4444" />
-        <Text style={styles.signOutText}>Sign Out</Text>
-      </Pressable>
+      {/* Sign Out Button */}
+      {isAuthenticated ? (
+        <Pressable
+          style={({ pressed }) => [
+            styles.signOutButton,
+            pressed && styles.signOutButtonPressed,
+          ]}
+          onPress={handleSignOut}
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+        >
+          <Ionicons name="log-out-outline" size={18} color="#ef4444" />
+          <Text style={styles.signOutText}>Sign Out</Text>
+        </Pressable>
+      ) : null}
 
       <Text style={styles.versionText}>Online Express v2.0.0 • Native Mobile</Text>
     </ScrollView>
@@ -233,11 +290,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginRight: 14,
+    overflow: "hidden",
     elevation: 2,
     shadowColor: colors.orange,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 4,
+  },
+  avatarImage: {
+    width: "100%",
+    height: "100%",
   },
   avatarInitials: {
     fontSize: 20,
@@ -280,6 +342,74 @@ const styles = StyleSheet.create({
   userEmail: {
     fontSize: 12.5,
     color: colors.muted,
+  },
+  userHandle: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    color: colors.orange,
+    marginTop: 2,
+  },
+  guestCard: {
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 16,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+  },
+  guestIconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.orangeLight,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
+  guestTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: colors.charcoal,
+    marginBottom: 6,
+  },
+  guestSubtitle: {
+    fontSize: 13,
+    color: colors.muted,
+    textAlign: "center",
+    lineHeight: 18,
+    marginBottom: 16,
+    maxWidth: 280,
+  },
+  signInButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.orange,
+    paddingVertical: 11,
+    paddingHorizontal: 26,
+    borderRadius: 24,
+    gap: 8,
+    elevation: 2,
+    shadowColor: colors.orange,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+  },
+  signInButtonPressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
+  },
+  signInButtonText: {
+    fontSize: 13,
+    fontWeight: "800",
+    color: colors.white,
+    letterSpacing: 0.5,
   },
   statsRow: {
     flexDirection: "row",

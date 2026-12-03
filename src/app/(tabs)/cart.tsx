@@ -5,12 +5,14 @@ import { CartCheckoutBar } from "@/components/cart/CartCheckoutBar";
 import { CartItemCard } from "@/components/cart/CartItemCard";
 import { EmptyCartState } from "@/components/cart/EmptyCartState";
 import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
+import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 import { getShippingCost } from "@/types/checkout";
 
 export default function CartScreen() {
   const router = useRouter();
+  const { isAuthenticated, setPendingRedirect } = useAuth();
   const { items, totalItems, subtotal, updateQuantity, removeItem } = useCart();
 
   const handleRemoveItem = useCallback(
@@ -28,6 +30,11 @@ export default function CartScreen() {
   );
 
   const handleCheckout = () => {
+    if (!isAuthenticated) {
+      setPendingRedirect("/checkout");
+      router.push("/login" as never);
+      return;
+    }
     router.push("/checkout" as never);
   };
 
