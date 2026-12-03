@@ -9,6 +9,18 @@ export interface CartItem extends CartProduct {
   quantity: number;
 }
 
+export interface CartState {
+  items: CartItem[];
+  isHydrated: boolean;
+}
+
+export type CartAction =
+  | { type: "HYDRATE_CART"; payload: CartItem[] }
+  | { type: "ADD_ITEM"; payload: { product: CartProduct; quantity: number } }
+  | { type: "UPDATE_QUANTITY"; payload: { id: number; quantity: number } }
+  | { type: "REMOVE_ITEM"; payload: { id: number } }
+  | { type: "CLEAR_CART" };
+
 export interface CartContextValue {
   items: CartItem[];
   totalItems: number;

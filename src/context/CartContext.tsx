@@ -3,13 +3,24 @@ import React, {
   useCallback,
   useEffect,
   useMemo,
-  useState,
+  useReducer,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { CartContextValue, CartItem, CartProduct } from "@/types/cart";
+import type {
+  CartAction,
+  CartContextValue,
+  CartItem,
+  CartProduct,
+  CartState,
+} from "@/types/cart";
 
 const CART_STORAGE_KEY = "@online_express_cart";
 const MAX_ITEM_QUANTITY = 20;
+
+const INITIAL_CART_STATE: CartState = {
+  items: [],
+  isHydrated: false,
+};
 
 export const CartContext = createContext<CartContextValue | null>(null);
 
@@ -17,27 +28,82 @@ function clampQuantity(qty: number): number {
   return Math.min(MAX_ITEM_QUANTITY, Math.max(1, qty));
 }
 
+function cartReducer(state: CartState, action: CartAction): CartState {
+  switch (action.type) {
+    case "HYDRATE_CART":
+      return {
+        items: action.payload,
+        isHydrated: true,
+      };
+
+    case "ADD_ITEM": {
+      const { product, quantity } = action.payload;
+      const existing = state.items.find((item) => item.id === product.id);
+      const nextItems = existing
+        ? state.items.map((item) =>
+            item.id === product.id
+              ? { ...item, quantity: clampQuantity(item.quantity + quantity) }
+              : item
+          )
+        : [
+            ...state.items,
+            { ...product, quantity: clampQuantity(quantity) },
+          ];
+      return { ...state, items: nextItems };
+    }
+
+    case "UPDATE_QUANTITY": {
+      const { id, quantity } = action.payload;
+      const nextItems =
+        quantity <= 0
+          ? state.items.filter((item) => item.id !== id)
+          : state.items.map((item) =>
+              item.id === id
+                ? { ...item, quantity: clampQuantity(quantity) }
+                : item
+            );
+      return { ...state, items: nextItems };
+    }
+
+    case "REMOVE_ITEM":
+      return {
+        ...state,
+        items: state.items.filter((item) => item.id !== action.payload.id),
+      };
+
+    case "CLEAR_CART":
+      return {
+        ...state,
+        items: [],
+      };
+
+    default:
+      return state;
+  }
+}
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const [state, dispatch] = useReducer(cartReducer, INITIAL_CART_STATE);
+  const { items, isHydrated } = state;
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadCart() {
+      let loadedItems: CartItem[] = [];
       try {
         const stored = await AsyncStorage.getItem(CART_STORAGE_KEY);
-        if (isMounted && stored) {
+        if (stored) {
           const parsed: unknown = JSON.parse(stored);
           if (Array.isArray(parsed)) {
-            setItems(parsed as CartItem[]);
+            loadedItems = parsed as CartItem[];
           }
         }
       } catch (err) {
         console.warn("Failed to load cart from AsyncStorage:", err);
       } finally {
         if (isMounted) {
-          setIsHydrated(true);
+          dispatch({ type: "HYDRATE_CART", payload: loadedItems });
         }
       }
     }
@@ -60,37 +126,19 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [items, isHydrated]);
 
   const addItem = useCallback((product: CartProduct, quantity = 1) => {
-    setItems((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: clampQuantity(item.quantity + quantity) }
-            : item
-        );
-      }
-      return [...prev, { ...product, quantity: clampQuantity(quantity) }];
-    });
+    dispatch({ type: "ADD_ITEM", payload: { product, quantity } });
   }, []);
 
   const updateQuantity = useCallback((id: number, quantity: number) => {
-    if (quantity <= 0) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
-      return;
-    }
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, quantity: clampQuantity(quantity) } : item
-      )
-    );
+    dispatch({ type: "UPDATE_QUANTITY", payload: { id, quantity } });
   }, []);
 
   const removeItem = useCallback((id: number) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    dispatch({ type: "REMOVE_ITEM", payload: { id } });
   }, []);
 
   const clearCart = useCallback(() => {
-    setItems([]);
+    dispatch({ type: "CLEAR_CART" });
   }, []);
 
   const totalItems = items.length;
@@ -115,4 +163,3 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
-
