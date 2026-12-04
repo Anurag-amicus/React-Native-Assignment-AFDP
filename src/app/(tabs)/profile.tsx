@@ -7,9 +7,9 @@ import {
   Text,
   View,
 } from "react-native";
-import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
+import { ProfileAvatarPicker } from "@/components/profile/ProfileAvatarPicker";
 import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/theme/colors";
 
@@ -25,10 +25,11 @@ interface MenuItem {
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, isAuthenticated, signOut, setPendingRedirect } = useAuth();
+  const { user, isAuthenticated, signOut, setPendingRedirect, updateAvatar } =
+    useAuth();
 
   const handleSignInPress = () => {
-    setPendingRedirect(null);
+    setPendingRedirect("/profile");
     router.push("/login");
   };
 
@@ -150,18 +151,11 @@ export default function ProfileScreen() {
         <>
           {/* 1. User Profile Header Card */}
           <View style={styles.profileHeaderCard}>
-            <View style={styles.avatarCircle}>
-              {user.image ? (
-                <Image
-                  source={{ uri: user.image }}
-                  style={styles.avatarImage}
-                  contentFit="cover"
-                  transition={200}
-                />
-              ) : (
-                <Text style={styles.avatarInitials}>{initials}</Text>
-              )}
-            </View>
+            <ProfileAvatarPicker
+              imageUri={user.image}
+              initials={initials}
+              onChangeAvatar={updateAvatar}
+            />
 
             <View style={styles.userInfo}>
               <View style={styles.nameRow}>
@@ -281,31 +275,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
-  },
-  avatarCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: colors.orange,
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 14,
-    overflow: "hidden",
-    elevation: 2,
-    shadowColor: colors.orange,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-  },
-  avatarImage: {
-    width: "100%",
-    height: "100%",
-  },
-  avatarInitials: {
-    fontSize: 20,
-    fontWeight: "900",
-    color: colors.white,
-    letterSpacing: 0.5,
   },
   userInfo: {
     flex: 1,

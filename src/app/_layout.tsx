@@ -17,7 +17,7 @@ function RootNavigator() {
     if (isAuthenticated && pendingRedirect) {
       const target = pendingRedirect;
       setPendingRedirect(null);
-      router.push(target);
+      router.navigate(target);
     }
   }, [isAuthenticated, pendingRedirect, setPendingRedirect, router]);
 

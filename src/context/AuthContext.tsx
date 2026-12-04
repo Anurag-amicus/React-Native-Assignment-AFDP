@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useMemo, useReducer } from "react";
 import type { Href } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import { authService } from "@/services/authService";
 import type {
@@ -10,6 +11,11 @@ import type {
 } from "@/types/auth";
 
 const AUTH_TOKEN_KEY = "online_express_access_token";
+const AVATAR_KEY_PREFIX = "@online_express_avatar_";
+
+function getAvatarStorageKey(userId: number): string {
+  return `${AVATAR_KEY_PREFIX}${userId}`;
+}
 
 const INITIAL_AUTH_STATE: AuthState = {
   accessToken: null,
@@ -69,11 +75,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.warn("Failed to save access token in SecureStore:", err);
       }
 
+      let savedAvatar: string | null = null;
+      try {
+        savedAvatar = await AsyncStorage.getItem(
+          getAvatarStorageKey(res.data.user.id)
+        );
+      } catch (err) {
+        console.warn("Failed to load avatar from AsyncStorage:", err);
+      }
+
       dispatch({
         type: "SIGN_IN",
         payload: {
           accessToken: res.data.accessToken,
-          user: res.data.user,
+          user: {
+            ...res.data.user,
+            image: savedAvatar ?? res.data.user.image,
+          },
         },
       });
 
@@ -95,9 +113,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: "SET_PENDING_REDIRECT", payload: path });
   }, []);
 
-  const updateAvatar = useCallback((uri: string | undefined) => {
-    dispatch({ type: "UPDATE_AVATAR", payload: uri });
-  }, []);
+  const userId = state.user?.id;
+
+  const updateAvatar = useCallback(
+    (uri: string | undefined) => {
+      dispatch({ type: "UPDATE_AVATAR", payload: uri });
+      if (userId === undefined) return;
+
+      const key = getAvatarStorageKey(userId);
+      const storageOp = uri
+        ? AsyncStorage.setItem(key, uri)
+        : AsyncStorage.removeItem(key);
+
+      storageOp.catch((err) => {
+        console.warn("Failed to persist avatar in AsyncStorage:", err);
+      });
+    },
+    [userId]
+  );
 
   const isAuthenticated = Boolean(state.accessToken && state.user);
 
