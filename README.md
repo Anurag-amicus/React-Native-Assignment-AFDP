@@ -411,18 +411,39 @@ Integrate cart data, shipping form, and order placement flow.
 
 ---
 
+### Assignment 18 — Camera & Image Picker Integration
+
+**Problem Statement:**
+Allow users to upload profile images using Camera and Gallery Image Picker with runtime permissions handling and live preview.
+
+**Key Deliverables & Implementation:**
+
+1. **Expo Image Picker & Native Config ([`app.json`](app.json)):**
+   - Installed `expo-image-picker` (SDK 58 compatible) and configured its plugin with `photosPermission`, `cameraPermission`, and `microphonePermission: false` for Android.
+
+2. **Camera & Gallery Picker ([`src/components/profile/ProfileAvatarPicker.tsx`](src/components/profile/ProfileAvatarPicker.tsx)):**
+   - Integrates `ImagePicker.useCameraPermissions()` and `ImagePicker.useMediaLibraryPermissions()`.
+   - Handles granted, denied, and permanently denied (`canAskAgain === false` → `Linking.openSettings()`) states gracefully.
+   - Launches `launchCameraAsync` or `launchImageLibraryAsync` with `mediaTypes: ["images"]` and 1:1 square cropping (`allowsEditing: true`, `aspect: [1, 1]`, `quality: 0.8`).
+
+3. **Live Image Preview & Persistence ([`src/app/(tabs)/profile.tsx`](src/app/(tabs)/profile.tsx), [`src/context/AuthContext.tsx`](src/context/AuthContext.tsx)):**
+   - Renders a tappable circular `expo-image` avatar with camera badge and a slide-up modal showing a `96×96` preview alongside **Take Photo**, **Choose from Gallery**, and **Remove Photo** actions.
+   - Persists custom avatar URIs per user in `@react-native-async-storage/async-storage` (`@online_express_avatar_<userId>`) and restores them on `signIn`.
+
+---
+
 ## 📁 Project Structure
 
 ```text
 src/
 ├── app/
-│   ├── _layout.tsx              # Root Stack with AuthProvider, CartProvider, TopAppBar & Stack.Protected
+│   ├── _layout.tsx              # Root Stack with AuthProvider, CartProvider, safe-area bar & Stack.Protected
 │   ├── (tabs)/                  # Native bottom tab navigator
-│   │   ├── _layout.tsx          # 4-tab bar (Home, Explore, Cart with badge, Profile)
+│   │   ├── _layout.tsx          # 4-tab bar with TopAppBar (Home, Explore, Cart with badge, Profile)
 │   │   ├── index.tsx            # Home screen (SearchBar, Hero, Categories, Featured + pull-to-refresh)
 │   │   ├── explore.tsx          # Product catalog with search, filter/sort sheets & grid
 │   │   ├── cart.tsx             # Cart screen consuming useCart & guarded checkout navigation
-│   │   └── profile.tsx          # Guest Sign In card or authenticated user profile + Sign Out
+│   │   └── profile.tsx          # Guest Sign In card or authenticated profile + ProfileAvatarPicker
 │   ├── product/
 │   │   └── [id].tsx             # Dynamic Product Details screen (useFetch + getProductById)
 │   ├── checkout.tsx             # Protected checkout shipping form, shipping methods & confirmation
@@ -447,20 +468,23 @@ src/
 │   │   ├── FeaturedSection.tsx  # Featured products horizontal strip
 │   │   └── HeroSection.tsx      # Curated Hero promo card
 │   ├── layout/
+│   │   ├── ScreenHeader.tsx     # Subtle shared back-navigation header for stack screens
 │   │   ├── SearchBar.tsx        # Floating bubble search pill (Home & Explore)
-│   │   └── TopAppBar.tsx        # Brand logo & synced cart badge
-│   └── products/
-│       ├── filters/
-│       │   ├── CategoryFilter.tsx    # Category checkboxes with "More/Less"
-│       │   ├── FilterBottomSheet.tsx # Category slide-up filter sheet modal
-│       │   ├── FilterSortBar.tsx     # 50/50 Dual action bar (Filter left, Sort right)
-│       │   ├── SortBottomSheet.tsx   # Sorting slide-up sheet modal
-│       │   └── SortFilter.tsx        # Radio group with expand/collapse sort directions
-│       ├── ProductCard.tsx           # ProductCard with details navigation & Add to Cart
-│       ├── ProductCardSkeleton.tsx   # Pulsing animated skeleton loading card & grid
-│       └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
+│   │   └── TopAppBar.tsx        # Brand logo & synced cart badge for tab screens
+│   ├── products/
+│   │   ├── filters/
+│   │   │   ├── CategoryFilter.tsx    # Category checkboxes with "More/Less"
+│   │   │   ├── FilterBottomSheet.tsx # Category slide-up filter sheet modal
+│   │   │   ├── FilterSortBar.tsx     # 50/50 Dual action bar (Filter left, Sort right)
+│   │   │   ├── SortBottomSheet.tsx   # Sorting slide-up sheet modal
+│   │   │   └── SortFilter.tsx        # Radio group with expand/collapse sort directions
+│   │   ├── ProductCard.tsx           # ProductCard with details navigation & Add to Cart
+│   │   ├── ProductCardSkeleton.tsx   # Pulsing animated skeleton loading card & grid
+│   │   └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
+│   └── profile/
+│       └── ProfileAvatarPicker.tsx   # Camera/gallery avatar picker, permissions & preview modal
 ├── context/
-│   ├── AuthContext.tsx          # Auth state provider (useReducer + SecureStore token storage)
+│   ├── AuthContext.tsx          # Auth state provider (useReducer, SecureStore token & AsyncStorage avatar)
 │   └── CartContext.tsx          # Global cart state provider (useReducer + AsyncStorage persistence)
 ├── hooks/
 │   ├── useAuth.ts               # Custom hook for consuming AuthContext
