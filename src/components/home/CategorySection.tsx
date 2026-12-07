@@ -1,4 +1,4 @@
-import React from "react";
+import type { ComponentProps } from "react";
 import {
   FlatList,
   Pressable,
@@ -15,7 +15,7 @@ import Card from "@/components/common/Card";
 import ErrorView from "@/components/common/ErrorView";
 import { colors } from "@/theme/colors";
 
-type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
+type IoniconsName = ComponentProps<typeof Ionicons>["name"];
 
 interface CategoryMeta {
   icon: IoniconsName;

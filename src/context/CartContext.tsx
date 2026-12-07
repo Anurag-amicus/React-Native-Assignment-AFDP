@@ -1,5 +1,6 @@
-import React, {
+import {
   createContext,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -82,7 +83,7 @@ function cartReducer(state: CartState, action: CartAction): CartState {
   }
 }
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(cartReducer, INITIAL_CART_STATE);
   const { items, isHydrated } = state;
 

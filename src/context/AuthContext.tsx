@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useMemo, useReducer } from "react";
+import { createContext, type ReactNode, useCallback, useMemo, useReducer } from "react";
 import type { Href } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
@@ -59,7 +59,7 @@ function authReducer(state: AuthState, action: AuthAction): AuthState {
   }
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(authReducer, INITIAL_AUTH_STATE);
 
   const signIn = useCallback(

@@ -1,4 +1,3 @@
-import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { SortDirection, SortOption } from "@/types/filter";
 import { colors } from "@/theme/colors";

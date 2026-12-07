@@ -1,4 +1,4 @@
-import React, { type ComponentRef, useEffect, useRef, useState } from "react";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Keyboard,

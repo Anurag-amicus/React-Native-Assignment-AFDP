@@ -1,4 +1,4 @@
-import React from "react";
+import type { ComponentProps } from "react";
 import {
   Alert,
   Pressable,
@@ -13,7 +13,7 @@ import { ProfileAvatarPicker } from "@/components/profile/ProfileAvatarPicker";
 import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/theme/colors";
 
-type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
+type IoniconsName = ComponentProps<typeof Ionicons>["name"];
 
 interface MenuItem {
   icon: IoniconsName;
