@@ -24,31 +24,80 @@ interface CategoryMeta {
 }
 
 const CATEGORY_META_BY_NAME: Record<string, CategoryMeta> = {
-  electronics: {
+  beauty: {
+    icon: "sparkles-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500&q=80",
+    subtitle: "Skincare & Makeup",
+  },
+  fragrances: {
+    icon: "flower-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1541643600914-78b084683601?w=500&q=80",
+    subtitle: "Signature Scents",
+  },
+  furniture: {
+    icon: "bed-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=80",
+    subtitle: "Living & Decor",
+  },
+  groceries: {
+    icon: "basket-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?w=500&q=80",
+    subtitle: "Daily Essentials",
+  },
+  "home-decoration": {
+    icon: "home-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=500&q=80",
+    subtitle: "Home Styling",
+  },
+  "kitchen-accessories": {
+    icon: "restaurant-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=500&q=80",
+    subtitle: "Cookware & Tools",
+  },
+  laptops: {
     icon: "laptop-outline",
     imageUrl:
-      "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80",
-    subtitle: "Audio & Tech",
+      "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=500&q=80",
+    subtitle: "Work & Gaming",
   },
-  jewelery: {
-    icon: "diamond-outline",
-    imageUrl:
-      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&q=80",
-    subtitle: "Fine Jewels",
-  },
-  "men's clothing": {
+  "mens-shirts": {
     icon: "shirt-outline",
     imageUrl:
       "https://images.unsplash.com/photo-1445205170230-053b83016050?w=500&q=80",
     subtitle: "Men's Apparel",
   },
-  "women's clothing": {
+  smartphones: {
+    icon: "phone-portrait-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500&q=80",
+    subtitle: "Mobile & Tech",
+  },
+  "womens-dresses": {
     icon: "woman-outline",
     imageUrl:
       "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&q=80",
     subtitle: "Women's Fashion",
   },
+  "womens-jewellery": {
+    icon: "diamond-outline",
+    imageUrl:
+      "https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&q=80",
+    subtitle: "Fine Jewels",
+  },
 };
+
+function formatCategoryLabel(slug: string): string {
+  return slug
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 const DEFAULT_META: CategoryMeta = {
   icon: "pricetag-outline",
@@ -133,7 +182,7 @@ export default function CategorySection({
       </View>
 
       <FlatList
-        data={categories}
+        data={categories.slice(0, 8)}
         keyExtractor={(item) => `cat-${item}`}
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -180,7 +229,7 @@ export default function CategorySection({
 
                 <View style={styles.textContainer}>
                   <Text style={styles.categoryName} numberOfLines={1}>
-                    {item.charAt(0).toUpperCase() + item.slice(1)}
+                    {formatCategoryLabel(item)}
                   </Text>
                   <Text style={styles.categorySubtitle} numberOfLines={1}>
                     {meta.subtitle}

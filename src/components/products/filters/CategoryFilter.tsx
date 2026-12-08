@@ -28,7 +28,7 @@ export default function CategoryFilter({
           {isChecked && <Ionicons name="checkmark" size={11} color={colors.white} />}
         </View>
         <Text style={[styles.optionText, isChecked && styles.optionTextActive]}>
-          {cat.toUpperCase()}
+          {cat.replace(/-/g, " ").toUpperCase()}
         </Text>
       </Pressable>
     );

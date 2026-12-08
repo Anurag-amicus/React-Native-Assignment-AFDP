@@ -1,6 +1,10 @@
 import { apiRequest } from "./apiClient";
 import type { ApiResult } from "@/types/api";
-import type { Product, ProductResponse } from "@/types/product";
+import type {
+  DummyJsonProductsResponse,
+  Product,
+  ProductResponse,
+} from "@/types/product";
 
 function transformProductResponse(item: ProductResponse): Product {
   return {
@@ -8,30 +12,33 @@ function transformProductResponse(item: ProductResponse): Product {
     name: item.title,
     category: item.category,
     price: Math.round(item.price * 100),
-    rating: item.rating?.rate ?? 0,
-    imageUrl: item.image,
+    rating: item.rating ?? 0,
+    imageUrl: item.thumbnail || item.images?.[0] || "",
     description: item.description,
   };
 }
 
 class ProductService {
-  private readonly baseUrl = "https://fakestoreapi.com";
+  private readonly baseUrl = "https://dummyjson.com";
 
   /**
-   * GET /products/categories - Directly returns ApiResult<string[]>
+   * GET /products/category-list - Directly returns ApiResult<string[]>
    */
   async getCategories(options?: RequestInit): Promise<ApiResult<string[]>> {
-    return apiRequest<string[]>(`${this.baseUrl}/products/categories`, options);
+    return apiRequest<string[]>(
+      `${this.baseUrl}/products/category-list`,
+      options
+    );
   }
 
   /**
-   * GET /products - Returns ApiResult without throwing
+   * GET /products?limit=0 - Returns all products as ApiResult without throwing
    */
   async getProducts(
     options?: RequestInit
   ): Promise<ApiResult<{ products: Product[]; totalRecords: number }>> {
-    const res = await apiRequest<ProductResponse[]>(
-      `${this.baseUrl}/products`,
+    const res = await apiRequest<DummyJsonProductsResponse>(
+      `${this.baseUrl}/products?limit=0`,
       options
     );
 
@@ -39,13 +46,13 @@ class ProductService {
       return res;
     }
 
-    const products = res.data.map(transformProductResponse);
+    const products = res.data.products.map(transformProductResponse);
 
     return {
       success: true,
       data: {
         products,
-        totalRecords: products.length,
+        totalRecords: res.data.total,
       },
     };
   }
