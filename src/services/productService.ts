@@ -18,6 +18,10 @@ function transformProductResponse(item: ProductResponse): Product {
   };
 }
 
+export interface GetProductsOptions extends RequestInit {
+  limit?: number;
+}
+
 class ProductService {
   private readonly baseUrl = "https://dummyjson.com";
 
@@ -32,14 +36,15 @@ class ProductService {
   }
 
   /**
-   * GET /products?limit=0 - Returns all products as ApiResult without throwing
+   * GET /products?limit=<n> (0 fetches all) - Returns ApiResult without throwing
    */
   async getProducts(
-    options?: RequestInit
+    options?: GetProductsOptions
   ): Promise<ApiResult<{ products: Product[]; totalRecords: number }>> {
+    const { limit = 0, ...requestOptions } = options ?? {};
     const res = await apiRequest<DummyJsonProductsResponse>(
-      `${this.baseUrl}/products?limit=0`,
-      options
+      `${this.baseUrl}/products?limit=${limit}`,
+      requestOptions
     );
 
     if (!res.success) {

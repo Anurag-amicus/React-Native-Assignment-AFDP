@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import HeroSection from "@/components/home/HeroSection";
@@ -9,6 +9,9 @@ import { useFetch } from "@/hooks/useFetch";
 import { productService } from "@/services/productService";
 import type { Product } from "@/types/product";
 import { colors } from "@/theme/colors";
+
+const EMPTY_CATEGORIES: string[] = [];
+const EMPTY_PRODUCTS: Product[] = [];
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -29,14 +32,11 @@ export default function HomeScreen() {
     error: productsError,
     refetch: refetchProducts,
   } = useFetch<{ products: Product[]; totalRecords: number }>((signal) =>
-    productService.getProducts({ signal })
+    productService.getProducts({ signal, limit: 8 })
   );
 
-  const categories = categoriesData ?? [];
-  const featuredProducts = useMemo(
-    () => (productsData?.products ?? []).slice(0, 8),
-    [productsData]
-  );
+  const categories = categoriesData ?? EMPTY_CATEGORIES;
+  const featuredProducts = productsData?.products ?? EMPTY_PRODUCTS;
 
   const refreshing = categoriesRefreshing || productsRefreshing;
 

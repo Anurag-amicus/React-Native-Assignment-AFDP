@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   FlatList,
   Pressable,
@@ -23,7 +24,7 @@ interface FeaturedSectionProps {
   error: string | null;
 }
 
-export default function FeaturedSection({
+export default memo(function FeaturedSection({
   products,
   loading,
   error,
@@ -98,7 +99,7 @@ export default function FeaturedSection({
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

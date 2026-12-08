@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -10,7 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors } from "@/theme/colors";
 
-export default function HeroSection() {
+export default memo(function HeroSection() {
   const router = useRouter();
 
   const handleExplore = () => {
@@ -69,7 +70,7 @@ export default function HeroSection() {
       </View>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {

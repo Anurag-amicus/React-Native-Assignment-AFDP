@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { type ComponentProps, memo } from "react";
 import {
   FlatList,
   Pressable,
@@ -112,7 +112,7 @@ interface CategorySectionProps {
   error: string | null;
 }
 
-export default function CategorySection({
+export default memo(function CategorySection({
   categories,
   loading,
   error,
@@ -242,7 +242,7 @@ export default function CategorySection({
       />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   container: {
