@@ -174,8 +174,8 @@ Use `useEffect` and `fetch`/Axios to load products from API with loading, error 
    - Standardizes JSON/text error parsing and intercepts `AbortError` cleanly with status `499` ("Request was cancelled.").
 
 2. **Live REST API Integration ([`src/services/productService.ts`](src/services/productService.ts)):**
-   - Directly fetches live catalog data from FakeStore API (`https://fakestoreapi.com/products` and `https://fakestoreapi.com/products/categories`).
-   - Maps raw `ProductResponse` DTOs into clean domain `Product` models with INR price scaling.
+   - Directly fetches live catalog data from DummyJSON (`https://dummyjson.com/products` and `https://dummyjson.com/products/category-list`), supporting an optional `limit` parameter (`limit=8` on Home, `limit=0` for the full catalog).
+   - Maps raw `ProductResponse` DTOs (`thumbnail`/`images`, flat `rating`) into clean domain `Product` models with INR price scaling.
    - Returns structured `ApiResult` directly without throwing uncaught exceptions.
 
 3. **Animated Skeleton Loading Cards ([`src/components/products/ProductCardSkeleton.tsx`](src/components/products/ProductCardSkeleton.tsx)):**
@@ -215,13 +215,13 @@ Implement real-time search, category filter, sorting and empty states in product
      - **Right (`Sort`):** Shows swap vertical icon with active badge dot, opening the Sort bottom sheet.
 
 2. **Category Filter Slide-Up Sheet ([`src/components/products/filters/FilterBottomSheet.tsx`](src/components/products/filters/FilterBottomSheet.tsx)):**
-   - Dedicated category bottom sheet with drag handle, active count indicator, `"Reset"` action, and the full category checkbox hierarchy (`All`, `Electronics`, `Jewelery`, `Men's Clothing`, `Women's Clothing`, and `More / Less`).
+   - Dedicated category bottom sheet with drag handle, active count indicator, `"Reset"` action, and the full DummyJSON category checkbox hierarchy (`All`, `Beauty`, `Fragrances`, `Furniture`, `Groceries`, and `More / Less` across all 24 categories with formatted slug labels).
 
 3. **Sort Slide-Up Sheet ([`src/components/products/filters/SortBottomSheet.tsx`](src/components/products/filters/SortBottomSheet.tsx)):**
    - Dedicated sorting bottom sheet with `"Clear"` action, expandable sort direction selectors (`Price: Low to High / High to Low`, `Rating: High to Low`, `Name: A → Z / Z → A`), and a sticky `"APPLY SORT"` footer.
 
 4. **High-Performance In-Memory Filter Engine (`useMemo` in [`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx)):**
-   - Fetches FakeStore API data once on mount or pull-to-refresh, eliminating redundant network roundtrips.
+   - Fetches DummyJSON catalog data once on mount or pull-to-refresh, eliminating redundant network roundtrips.
    - Combines debounced search, active category, and sort criteria with 0ms latency and zero skeleton flickering when toggling filters.
 
 5. **Empty State UI:**
@@ -432,6 +432,29 @@ Allow users to upload profile images using Camera and Gallery Image Picker with 
 
 ---
 
+### Assignment 19 — Performance Optimization
+
+**Problem Statement:**
+Optimize `FlatList` rendering, memoize components, apply `useMemo`/`useCallback`, and debounce search input for smoother mobile performance.
+
+**Key Deliverables & Implementation:**
+
+1. **`FlatList` Optimization ([`src/app/(tabs)/explore.tsx`](src/app/(tabs)/explore.tsx), [`src/components/home/CategorySection.tsx`](src/components/home/CategorySection.tsx), [`src/components/home/FeaturedSection.tsx`](src/components/home/FeaturedSection.tsx), [`src/app/(tabs)/cart.tsx`](src/app/(tabs)/cart.tsx)):**
+   - Configured `initialNumToRender`, `maxToRenderPerBatch`, `windowSize`, and Android `removeClippedSubviews` along with module-level `keyExtractor` functions.
+   - Added `getItemLayout` for fixed-width horizontal cards (`CategorySection` `136px`, `FeaturedSection` `200px`) and stabilized `renderItem` / `renderEmpty` callbacks with `useCallback`.
+
+2. **`React.memo` & Split `CartContext` ([`src/context/CartContext.tsx`](src/context/CartContext.tsx), [`src/hooks/useCart.ts`](src/hooks/useCart.ts)):**
+   - Memoized `ProductCard`, `CartItemCard`, `CategoryCard`, `HeroSection`, `CategorySection`, and `FeaturedSection` with `React.memo`.
+   - Split `CartContext` into `CartStateContext` (`useCartState`) and `CartActionsContext` (`useCartActions`), preventing `ProductCard` and `ProductDetailScreen` from re-rendering when cart quantities or totals change.
+
+3. **`useMemo`, `useCallback` & Payload Scoping ([`src/services/productService.ts`](src/services/productService.ts), [`src/app/(tabs)/index.tsx`](src/app/(tabs)/index.tsx)):**
+   - Added a `limit` option to `productService.getProducts` (`limit: 8` on Home vs. `limit: 0` on Explore) and memoized `filteredProducts`, `displayedCategories`, and event callbacks.
+
+4. **Debounced Search Input ([`src/hooks/useDebounce.ts`](src/hooks/useDebounce.ts)):**
+   - Applies a 300ms debounce delay to `ExploreScreen`'s search query before running in-memory filtering.
+
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -485,10 +508,10 @@ src/
 │       └── ProfileAvatarPicker.tsx   # Camera/gallery avatar picker, permissions & preview modal
 ├── context/
 │   ├── AuthContext.tsx          # Auth state provider (useReducer, SecureStore token & AsyncStorage avatar)
-│   └── CartContext.tsx          # Global cart state provider (useReducer + AsyncStorage persistence)
+│   └── CartContext.tsx          # Split CartState/CartActions providers (useReducer + AsyncStorage)
 ├── hooks/
 │   ├── useAuth.ts               # Custom hook for consuming AuthContext
-│   ├── useCart.ts               # Custom hook for consuming CartContext
+│   ├── useCart.ts               # Custom hooks (useCartState, useCartActions, useCart)
 │   ├── useDebounce.ts           # Reusable generic debounce hook with timer cleanup
 │   └── useFetch.ts              # Generic API fetching hook with AbortController & refetch
 ├── services/
@@ -502,10 +525,10 @@ src/
 │   ├── auth.ts                  # AuthUser, AuthState, AuthAction & AuthContextValue types
 │   ├── button.ts                # Button types, sizes, variants & styles
 │   ├── card.ts                  # Card types, variants & styles
-│   ├── cart.ts                  # CartItem, CartState, CartAction & CartContextValue types
+│   ├── cart.ts                  # CartItem, CartState, CartAction & split CartContext types
 │   ├── checkout.ts              # Shipping method options, form values & errors
 │   ├── filter.ts                # Filter props, ranges, sort options & directions
-│   └── product.ts               # Product & ProductResponse domain/DTO types
+│   └── product.ts               # Product, ProductResponse & DummyJsonProductsResponse types
 └── utils/
     └── checkoutValidation.ts    # Field-level & full shipping form validation helpers
 ```
