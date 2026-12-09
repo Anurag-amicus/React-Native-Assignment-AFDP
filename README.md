@@ -477,6 +477,31 @@ Write unit tests for `ProductCard` and Cart components using Jest and React Nati
 
 ---
 
+### Assignment 21 — Order History Screen
+
+**Problem Statement:**
+Build an order listing screen with status badges, filters, reorder functionality, and empty state.
+
+**Key Deliverables & Implementation:**
+
+1. **Order Types, Status Metadata & Seed Data ([`src/types/order.ts`](src/types/order.ts), [`src/data/orders.json`](src/data/orders.json)):**
+   - Defined `Order`, `OrderStatus` (`"Processing" | "Shipped" | "Delivered" | "Cancelled"`), `OrderFilterStatus`, `ORDER_STATUS_FILTERS`, and `ORDER_STATUS_META` styling metadata.
+   - Added initial sample orders in `orders.json` covering `Processing`, `Shipped`, and `Delivered` statuses while leaving `Cancelled` empty to exercise the filtered empty state.
+
+2. **User-Scoped `orderService` ([`src/services/orderService.ts`](src/services/orderService.ts)):**
+   - Stores order history per signed-in user in `AsyncStorage` (`@online_express_orders_<userId>`), seeding from `orders.json` on first access and prepending new `"Processing"` orders via `addOrder`.
+
+3. **Protected Route, Checkout & Profile Integration ([`src/app/_layout.tsx`](src/app/_layout.tsx), [`src/app/checkout.tsx`](src/app/checkout.tsx), [`src/app/(tabs)/profile.tsx`](src/app/(tabs)/profile.tsx)):**
+   - Guarded `/orders` inside `<Stack.Protected guard={isAuthenticated}>` alongside `/checkout`.
+   - Connected `CheckoutScreen` submission to `orderService.addOrder(...)` with a **VIEW MY ORDERS** confirmation action.
+   - Wired `ProfileScreen`'s **My Orders** row to redirect guests via `/login` (`pendingRedirect("/orders")`), display live per-user order counts, and call `clearCart()` alongside `signOut()`.
+
+4. **Order Cards, Status Filters, Reorder & Empty State ([`src/app/orders.tsx`](src/app/orders.tsx), [`src/components/orders/`](src/components/orders/)):**
+   - Built `OrderStatusFilter` (horizontal pills with counts), memoized `OrderCard` (order ID, date, status badge, item thumbnails, total paid, and **REORDER** button), and `EmptyOrdersState`.
+   - Tapping **REORDER** adds all order items back into `CartContext` via `useCartActions()` and navigates directly to `/cart`.
+
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -497,6 +522,7 @@ src/
 │   │   └── [id].tsx             # Dynamic Product Details screen (useFetch + getProductById)
 │   ├── checkout.tsx             # Protected checkout shipping form, shipping methods & confirmation
 │   ├── login.tsx                # Login screen with DummyJSON auth & Quick Demo Login
+│   ├── orders.tsx               # Protected order history screen with status filters & reorder flow
 │   └── welcome.tsx              # Welcome screen
 ├── components/
 │   ├── cart/
@@ -520,6 +546,10 @@ src/
 │   │   ├── ScreenHeader.tsx     # Subtle shared back-navigation header for stack screens
 │   │   ├── SearchBar.tsx        # Floating bubble search pill (Home & Explore)
 │   │   └── TopAppBar.tsx        # Brand logo & synced cart badge for tab screens
+│   ├── orders/
+│   │   ├── EmptyOrdersState.tsx # Empty order history & filtered empty state with reset CTA
+│   │   ├── OrderCard.tsx        # Memoized order card with status badge, items & reorder CTA
+│   │   └── OrderStatusFilter.tsx # Horizontal status filter pills with live counts
 │   ├── products/
 │   │   ├── filters/
 │   │   │   ├── CategoryFilter.tsx    # Category checkboxes with "More/Less"
@@ -535,6 +565,8 @@ src/
 ├── context/
 │   ├── AuthContext.tsx          # Auth state provider (useReducer, SecureStore token & AsyncStorage avatar)
 │   └── CartContext.tsx          # Split CartState/CartActions providers (useReducer + AsyncStorage)
+├── data/
+│   └── orders.json              # Initial seeded order history across delivery statuses
 ├── hooks/
 │   ├── useAuth.ts               # Custom hook for consuming AuthContext
 │   ├── useCart.ts               # Custom hooks (useCartState, useCartActions, useCart)
@@ -543,6 +575,7 @@ src/
 ├── services/
 │   ├── apiClient.ts             # Lightweight fetch wrapper with AbortError handling & ApiResult
 │   ├── authService.ts           # DummyJSON authentication service (POST /auth/login)
+│   ├── orderService.ts          # User-scoped AsyncStorage order persistence & retrieval
 │   └── productService.ts        # Async service layer for fetching & mapping API products
 ├── theme/
 │   └── colors.ts                # Centralized color tokens
@@ -554,6 +587,7 @@ src/
 │   ├── cart.ts                  # CartItem, CartState, CartAction & split CartContext types
 │   ├── checkout.ts              # Shipping method options, form values & errors
 │   ├── filter.ts                # Filter props, ranges, sort options & directions
+│   ├── order.ts                 # Order, OrderStatus, status filters & badge metadata types
 │   └── product.ts               # Product, ProductResponse & DummyJsonProductsResponse types
 └── utils/
     └── checkoutValidation.ts    # Field-level & full shipping form validation helpers
