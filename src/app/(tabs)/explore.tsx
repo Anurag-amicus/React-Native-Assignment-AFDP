@@ -25,6 +25,8 @@ import type { Product } from "@/types/product";
 import type { SortDirection, SortOption } from "@/types/filter";
 import { colors } from "@/theme/colors";
 
+const productKeyExtractor = (item: Product) => item.id.toString();
+
 export default function ExploreScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ category?: string; search?: string }>();
@@ -228,7 +230,7 @@ export default function ExploreScreen() {
     <View style={styles.container}>
       <FlatList
         data={loading && !refreshing ? [] : filteredProducts}
-        keyExtractor={(item) => item.id.toString()}
+        keyExtractor={productKeyExtractor}
         numColumns={2}
         initialNumToRender={6}
         maxToRenderPerBatch={8}

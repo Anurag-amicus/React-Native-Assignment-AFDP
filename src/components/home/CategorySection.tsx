@@ -1,4 +1,4 @@
-import { type ComponentProps, memo } from "react";
+import { type ComponentProps, memo, useCallback, useMemo } from "react";
 import {
   FlatList,
   Pressable,
@@ -112,12 +112,105 @@ interface CategorySectionProps {
   error: string | null;
 }
 
+const CATEGORY_CARD_WIDTH = 136;
+const CATEGORY_CARD_GAP = 12;
+
+const categoryKeyExtractor = (item: string) => `cat-${item}`;
+
+const getCategoryItemLayout = (
+  _: ArrayLike<string> | null | undefined,
+  index: number
+) => ({
+  length: CATEGORY_CARD_WIDTH,
+  offset: (CATEGORY_CARD_WIDTH + CATEGORY_CARD_GAP) * index,
+  index,
+});
+
+interface CategoryCardProps {
+  category: string;
+  onPress: (category: string) => void;
+}
+
+const CategoryCard = memo(function CategoryCard({
+  category,
+  onPress,
+}: CategoryCardProps) {
+  const meta = CATEGORY_META_BY_NAME[category.toLowerCase()] ?? DEFAULT_META;
+
+  return (
+    <Pressable
+      onPress={() => onPress(category)}
+      style={({ pressed }) => [
+        styles.categoryPressable,
+        pressed && styles.categoryCardPressed,
+      ]}
+      accessibilityRole="button"
+      accessibilityLabel={`Shop ${category} category`}
+    >
+      <Card variant="elevated" style={styles.categoryCard}>
+        <Image
+          source={{ uri: meta.imageUrl }}
+          style={styles.cardImage}
+          contentFit="cover"
+          transition={200}
+          cachePolicy="memory-disk"
+        />
+
+        <LinearGradient
+          colors={[
+            "rgba(15, 23, 42, 0.15)",
+            "rgba(15, 23, 42, 0.45)",
+            "rgba(15, 23, 42, 0.85)",
+          ]}
+          locations={[0, 0.5, 1]}
+          style={styles.scrimGradient}
+        />
+
+        <View style={styles.iconCircle}>
+          <Ionicons name={meta.icon} size={16} color={colors.orange} />
+        </View>
+
+        <View style={styles.textContainer}>
+          <Text style={styles.categoryName} numberOfLines={1}>
+            {formatCategoryLabel(category)}
+          </Text>
+          <Text style={styles.categorySubtitle} numberOfLines={1}>
+            {meta.subtitle}
+          </Text>
+        </View>
+      </Card>
+    </Pressable>
+  );
+});
+
 export default memo(function CategorySection({
   categories,
   loading,
   error,
 }: CategorySectionProps) {
   const router = useRouter();
+
+  const displayedCategories = useMemo(
+    () => categories.slice(0, 8),
+    [categories]
+  );
+
+  const handleCategoryPress = useCallback(
+    (category: string) => {
+      router.push({
+        pathname: "/explore",
+        params: { category },
+      });
+    },
+    [router]
+  );
+
+  const renderCategoryItem = useCallback(
+    ({ item }: { item: string }) => (
+      <CategoryCard category={item} onPress={handleCategoryPress} />
+    ),
+    [handleCategoryPress]
+  );
 
   if (loading && categories.length === 0) {
     return (
@@ -154,13 +247,6 @@ export default memo(function CategorySection({
 
   if (categories.length === 0) return null;
 
-  const handleCategoryPress = (category: string) => {
-    router.push({
-      pathname: "/explore",
-      params: { category },
-    });
-  };
-
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
@@ -182,63 +268,16 @@ export default memo(function CategorySection({
       </View>
 
       <FlatList
-        data={categories.slice(0, 8)}
-        keyExtractor={(item) => `cat-${item}`}
+        data={displayedCategories}
+        keyExtractor={categoryKeyExtractor}
         horizontal
         showsHorizontalScrollIndicator={false}
         initialNumToRender={4}
         maxToRenderPerBatch={4}
         windowSize={3}
+        getItemLayout={getCategoryItemLayout}
         contentContainerStyle={styles.listContainer}
-        renderItem={({ item }) => {
-          const meta =
-            CATEGORY_META_BY_NAME[item.toLowerCase()] ?? DEFAULT_META;
-
-          return (
-            <Pressable
-              onPress={() => handleCategoryPress(item)}
-              style={({ pressed }) => [
-                styles.categoryPressable,
-                pressed && styles.categoryCardPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={`Shop ${item} category`}
-            >
-              <Card variant="elevated" style={styles.categoryCard}>
-                <Image
-                  source={{ uri: meta.imageUrl }}
-                  style={styles.cardImage}
-                  contentFit="cover"
-                  transition={200}
-                  cachePolicy="memory-disk"
-                />
-
-                <LinearGradient
-                  colors={[
-                    "rgba(15, 23, 42, 0.15)",
-                    "rgba(15, 23, 42, 0.45)",
-                    "rgba(15, 23, 42, 0.85)",
-                  ]}
-                  locations={[0, 0.5, 1]}
-                  style={styles.scrimGradient}
-                />
-
-                <View style={styles.iconCircle}>
-                  <Ionicons name={meta.icon} size={16} color={colors.orange} />
-                </View>
-
-                <View style={styles.textContainer}>
-                  <Text style={styles.categoryName} numberOfLines={1}>
-                    {formatCategoryLabel(item)}
-                  </Text>
-                  <Text style={styles.categorySubtitle} numberOfLines={1}>
-                    {meta.subtitle}
-                  </Text>
-                </View>
-              </Card>
-            </Pressable>
-          );
-        }}
+        renderItem={renderCategoryItem}
       />
     </View>
   );

@@ -8,7 +8,10 @@ import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
+import type { CartItem } from "@/types/cart";
 import { getShippingCost } from "@/types/checkout";
+
+const cartKeyExtractor = (item: CartItem) => `cart-item-${item.id}`;
 
 export default function CartScreen() {
   const router = useRouter();
@@ -29,14 +32,25 @@ export default function CartScreen() {
     [removeItem]
   );
 
-  const handleCheckout = () => {
+  const handleCheckout = useCallback(() => {
     if (!isAuthenticated) {
       setPendingRedirect("/checkout");
       router.push("/login");
       return;
     }
     router.push("/checkout");
-  };
+  }, [isAuthenticated, router, setPendingRedirect]);
+
+  const renderCartItem = useCallback(
+    ({ item }: { item: CartItem }) => (
+      <CartItemCard
+        item={item}
+        onQuantityChange={updateQuantity}
+        onRemove={handleRemoveItem}
+      />
+    ),
+    [updateQuantity, handleRemoveItem]
+  );
 
   const shippingCost = getShippingCost("standard", subtotal);
   const total = subtotal + shippingCost;
@@ -49,7 +63,7 @@ export default function CartScreen() {
     <View style={styles.container}>
       <FlatList
         data={items}
-        keyExtractor={(item) => `cart-item-${item.id}`}
+        keyExtractor={cartKeyExtractor}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
@@ -60,13 +74,7 @@ export default function CartScreen() {
             </Text>
           </View>
         }
-        renderItem={({ item }) => (
-          <CartItemCard
-            item={item}
-            onQuantityChange={updateQuantity}
-            onRemove={handleRemoveItem}
-          />
-        )}
+        renderItem={renderCartItem}
         ListFooterComponent={
           <OrderSummaryCard
             subtotal={subtotal}

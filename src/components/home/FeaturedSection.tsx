@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useCallback } from "react";
 import {
   FlatList,
   Pressable,
@@ -24,6 +24,20 @@ interface FeaturedSectionProps {
   error: string | null;
 }
 
+const FEATURED_CARD_WIDTH = 200;
+const FEATURED_CARD_GAP = 12;
+
+const featuredKeyExtractor = (item: Product) => `featured-${item.id}`;
+
+const getFeaturedItemLayout = (
+  _: ArrayLike<Product> | null | undefined,
+  index: number
+) => ({
+  length: FEATURED_CARD_WIDTH,
+  offset: (FEATURED_CARD_WIDTH + FEATURED_CARD_GAP) * index,
+  index,
+});
+
 export default memo(function FeaturedSection({
   products,
   loading,
@@ -31,6 +45,15 @@ export default memo(function FeaturedSection({
 }: FeaturedSectionProps) {
   const pulseAnim = usePulseAnimation();
   const router = useRouter();
+
+  const renderFeaturedItem = useCallback(
+    ({ item }: { item: Product }) => (
+      <View style={styles.cardWrapper}>
+        <ProductCard {...item} />
+      </View>
+    ),
+    []
+  );
 
   if (loading && products.length === 0) {
     return (
@@ -84,18 +107,15 @@ export default memo(function FeaturedSection({
 
       <FlatList
         data={products}
-        keyExtractor={(item) => `featured-${item.id}`}
+        keyExtractor={featuredKeyExtractor}
         horizontal
         showsHorizontalScrollIndicator={false}
         initialNumToRender={4}
         maxToRenderPerBatch={4}
         windowSize={3}
+        getItemLayout={getFeaturedItemLayout}
         contentContainerStyle={styles.listContainer}
-        renderItem={({ item }) => (
-          <View style={styles.cardWrapper}>
-            <ProductCard {...item} />
-          </View>
-        )}
+        renderItem={renderFeaturedItem}
       />
     </View>
   );
