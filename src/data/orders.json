@@ -1,0 +1,74 @@
+[
+  {
+    "id": "AFDP-842190",
+    "createdAt": "2026-12-07T14:20:00.000Z",
+    "status": "Processing",
+    "items": [
+      {
+        "id": 1,
+        "name": "Wireless Headphones",
+        "category": "Electronics",
+        "price": 2999,
+        "imageUrl": "https://img.magnific.com/free-photo/modern-silver-headphones-with-black-earcups_9975-133619.jpg?semt=ais_hybrid&w=740&q=80",
+        "quantity": 1
+      }
+    ],
+    "subtotal": 2999,
+    "shippingCost": 99,
+    "shippingLabel": "Standard Delivery",
+    "total": 3098,
+    "recipientName": "Emily Johnson",
+    "addressSummary": "42 MG Road, Bengaluru, Karnataka - 560001"
+  },
+  {
+    "id": "AFDP-739405",
+    "createdAt": "2026-12-03T10:15:00.000Z",
+    "status": "Shipped",
+    "items": [
+      {
+        "id": 3,
+        "name": "Everyday Sneakers",
+        "category": "Fashion",
+        "price": 3499,
+        "imageUrl": "https://assets.myntassets.com/assets/images/31797863/2025/1/22/2a47c1c8-64a8-49ad-ac2f-61819239677c1737545922410-plaeto-Men-Sneakers-3261737545922079-5.jpg",
+        "quantity": 1
+      },
+      {
+        "id": 5,
+        "name": "Classic Sunglasses",
+        "category": "Fashion",
+        "price": 1599,
+        "imageUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvu9pbqSpHxzqLpchT8tzPwlW1yqIvR6lQt_UxV2sWuA&s=10",
+        "quantity": 1
+      }
+    ],
+    "subtotal": 5098,
+    "shippingCost": 0,
+    "shippingLabel": "Standard Delivery",
+    "total": 5098,
+    "recipientName": "Emily Johnson",
+    "addressSummary": "42 MG Road, Bengaluru, Karnataka - 560001"
+  },
+  {
+    "id": "AFDP-610284",
+    "createdAt": "2026-11-26T09:30:00.000Z",
+    "status": "Delivered",
+    "items": [
+      {
+        "id": 2,
+        "name": "Classic Wristwatch",
+        "category": "Fashion",
+        "price": 4499,
+        "imageUrl": "https://t4.ftcdn.net/jpg/03/02/10/41/360_F_302104122_icLufAvgt2ZsR3QP5PG4DhRfwEvWHFWq.jpg",
+        "quantity": 1
+      }
+    ],
+    "subtotal": 4499,
+    "shippingCost": 199,
+    "shippingLabel": "Express Delivery",
+    "total": 4698,
+    "recipientName": "Emily Johnson",
+    "addressSummary": "42 MG Road, Bengaluru, Karnataka - 560001"
+  }
+]
+
