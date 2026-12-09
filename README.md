@@ -455,10 +455,36 @@ Optimize `FlatList` rendering, memoize components, apply `useMemo`/`useCallback`
 
 ---
 
+### Assignment 20 — Unit Testing
+
+**Problem Statement:**
+Write unit tests for `ProductCard` and Cart components using Jest and React Native Testing Library (`10+` test cases focused on rendering, UI interactions, and cart actions).
+
+**Key Deliverables & Implementation:**
+
+1. **Jest & Testing Library Setup ([`package.json`](package.json), [`jest.setup.ts`](jest.setup.ts), [`tsconfig.json`](tsconfig.json), [`eslint.config.js`](eslint.config.js)):**
+   - Configured `jest-expo`, `@testing-library/react-native`, `@types/jest`, and `"test": "jest"` targeting `**/__tests__/**/*.test.[jt]s?(x)`.
+   - Added in-memory mocks in `jest.setup.ts` for `@react-native-async-storage/async-storage` and `expo-secure-store`, along with `expo-router`, `expo-image`, and `@react-native-vector-icons/ionicons` mocks reset before each test.
+
+2. **`ProductCard` Tests ([`src/__tests__/ProductCard.test.tsx`](src/__tests__/ProductCard.test.tsx)) — 4 Tests:**
+   - Verifies product details, rating, and formatted INR price rendering, quantity stepper updates with minimum (`1`) disabled state, dispatching `addItem` into `CartProvider` with `Alert.alert` and quantity reset, and navigation to `/product/[id]`.
+
+3. **Cart UI Component Tests ([`src/__tests__/CartComponents.test.tsx`](src/__tests__/CartComponents.test.tsx)) — 5 Tests:**
+   - Tests `QuantitySelector` bounds (`min`/`max`) and `onChange`, `EmptyCartState` `"START SHOPPING"` callback, `OrderSummaryCard` paid (`₹99`) vs. `FREE` delivery rendering, and `CartItemCard` line-total display, quantity updates, and removal callbacks.
+
+4. **`CartScreen` Integration Tests ([`src/__tests__/CartScreen.test.tsx`](src/__tests__/CartScreen.test.tsx)) — 5 Tests:**
+   - Verifies empty-cart navigation to `/explore`, AsyncStorage cart hydration (`@online_express_cart`) with subtotal and delivery calculations, live quantity updates crossing into `FREE` delivery above `₹4,000`, destructive `Alert.alert` item removal back to empty state, and unauthenticated checkout redirection to `/login`.
+
+---
+
 ## 📁 Project Structure
 
 ```text
 src/
+├── __tests__/
+│   ├── CartComponents.test.tsx  # Unit tests for QuantitySelector, EmptyCartState, OrderSummaryCard & CartItemCard
+│   ├── CartScreen.test.tsx      # Cart screen flow tests (AsyncStorage hydration, totals, removal, auth redirect)
+│   └── ProductCard.test.tsx     # ProductCard render, stepper, CartContext add & detail route tests
 ├── app/
 │   ├── _layout.tsx              # Root Stack with AuthProvider, CartProvider, safe-area bar & Stack.Protected
 │   ├── (tabs)/                  # Native bottom tab navigator
@@ -555,3 +581,9 @@ npx expo start
 - Press `a` to open in an Android Emulator.
 - Press `i` to open in an iOS Simulator.
 - Press `w` to run on Web.
+
+### 4. Run Unit Tests
+
+```bash
+npm test
+```
