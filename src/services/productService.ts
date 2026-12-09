@@ -11,7 +11,7 @@ function transformProductResponse(item: ProductResponse): Product {
     id: item.id,
     name: item.title,
     category: item.category,
-    price: Math.round(item.price * 100),
+    price: Math.round(item.price * 100), 
     rating: item.rating ?? 0,
     imageUrl: item.thumbnail || item.images?.[0] || "",
     description: item.description,

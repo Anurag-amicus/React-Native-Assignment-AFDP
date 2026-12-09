@@ -2,11 +2,11 @@ import { Platform, View } from "react-native";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import TopAppBar from "@/components/layout/TopAppBar";
-import { useCart } from "@/hooks/useCart";
+import { useCartState } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
 export default function TabLayout() {
-  const { totalItems } = useCart();
+  const { totalItems } = useCartState();
 
   return (
     <View style={{ flex: 1 }}>

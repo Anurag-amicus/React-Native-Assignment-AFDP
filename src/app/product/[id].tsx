@@ -15,7 +15,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ErrorView from "@/components/common/ErrorView";
 import QuantitySelector from "@/components/common/QuantitySelector";
 import ScreenHeader from "@/components/layout/ScreenHeader";
-import { useCart } from "@/hooks/useCart";
+import { useCartActions } from "@/hooks/useCart";
 import { useFetch } from "@/hooks/useFetch";
 import { productService } from "@/services/productService";
 import { colors } from "@/theme/colors";
@@ -23,7 +23,7 @@ import type { Product } from "@/types/product";
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { addItem } = useCart();
+  const { addItem } = useCartActions();
   const [quantity, setQuantity] = useState(1);
 
   const {

@@ -21,13 +21,18 @@ export type CartAction =
   | { type: "REMOVE_ITEM"; payload: { id: number } }
   | { type: "CLEAR_CART" };
 
-export interface CartContextValue {
+export interface CartStateContextValue {
   items: CartItem[];
   totalItems: number;
   subtotal: number;
+}
+
+export interface CartActionsContextValue {
   addItem: (product: CartProduct, quantity?: number) => void;
   updateQuantity: (id: number, quantity: number) => void;
   removeItem: (id: number) => void;
   clearCart: () => void;
 }
+
+export type CartContextValue = CartStateContextValue & CartActionsContextValue;
 

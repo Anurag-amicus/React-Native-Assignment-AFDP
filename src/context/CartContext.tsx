@@ -9,10 +9,11 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type {
   CartAction,
-  CartContextValue,
+  CartActionsContextValue,
   CartItem,
   CartProduct,
   CartState,
+  CartStateContextValue,
 } from "@/types/cart";
 
 const CART_STORAGE_KEY = "@online_express_cart";
@@ -23,7 +24,10 @@ const INITIAL_CART_STATE: CartState = {
   isHydrated: false,
 };
 
-export const CartContext = createContext<CartContextValue | null>(null);
+export const CartStateContext = createContext<CartStateContextValue | null>(null);
+export const CartActionsContext = createContext<CartActionsContextValue | null>(
+  null
+);
 
 function clampQuantity(qty: number): number {
   return Math.min(MAX_ITEM_QUANTITY, Math.max(1, qty));
@@ -149,18 +153,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items]
   );
 
-  const value = useMemo<CartContextValue>(
+  const stateValue = useMemo<CartStateContextValue>(
     () => ({
       items,
       totalItems,
       subtotal,
+    }),
+    [items, totalItems, subtotal]
+  );
+
+  const actionsValue = useMemo<CartActionsContextValue>(
+    () => ({
       addItem,
       updateQuantity,
       removeItem,
       clearCart,
     }),
-    [items, totalItems, subtotal, addItem, updateQuantity, removeItem, clearCart]
+    [addItem, updateQuantity, removeItem, clearCart]
   );
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  return (
+    <CartActionsContext.Provider value={actionsValue}>
+      <CartStateContext.Provider value={stateValue}>
+        {children}
+      </CartStateContext.Provider>
+    </CartActionsContext.Provider>
+  );
 }

@@ -1,4 +1,4 @@
-import { useCart } from "@/hooks/useCart";
+import { useCartState } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { useRouter } from "expo-router";
@@ -6,7 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 export default function TopAppBar() {
   const router = useRouter();
-  const { totalItems } = useCart();
+  const { totalItems } = useCartState();
 
   return (
     <View style={styles.container}>

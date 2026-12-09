@@ -12,7 +12,7 @@ import type { Product } from "@/types/product";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
 import Card from "@/components/common/Card";
-import { useCart } from "@/hooks/useCart";
+import { useCartActions } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
 
 export const ProductCard = memo(function ProductCard({
@@ -24,7 +24,7 @@ export const ProductCard = memo(function ProductCard({
   imageUrl,
 }: Product) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem } = useCartActions();
   const [quantity, setQuantity] = useState(1);
   const totalPrice = price * quantity;
 
