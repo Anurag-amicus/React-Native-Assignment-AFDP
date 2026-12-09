@@ -42,6 +42,7 @@ function RootNavigator() {
 
           <Stack.Protected guard={isAuthenticated}>
             <Stack.Screen name="checkout" />
+            <Stack.Screen name="orders" />
           </Stack.Protected>
         </Stack>
       </View>

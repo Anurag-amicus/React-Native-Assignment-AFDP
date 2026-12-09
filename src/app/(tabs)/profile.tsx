@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { type ComponentProps, useCallback, useState } from "react";
 import {
   Alert,
   Pressable,
@@ -7,10 +7,12 @@ import {
   Text,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { ProfileAvatarPicker } from "@/components/profile/ProfileAvatarPicker";
 import { useAuth } from "@/hooks/useAuth";
+import { useCartActions } from "@/hooks/useCart";
+import { orderService } from "@/services/orderService";
 import { colors } from "@/theme/colors";
 
 type IoniconsName = ComponentProps<typeof Ionicons>["name"];
@@ -27,6 +29,30 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { user, isAuthenticated, signOut, setPendingRedirect, updateAvatar } =
     useAuth();
+  const { clearCart } = useCartActions();
+  const [orderCount, setOrderCount] = useState<number | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const userId = user?.id;
+
+      if (userId === undefined) {
+        setOrderCount(null);
+        return;
+      }
+
+      orderService.getOrders(userId).then((orders) => {
+        if (active) {
+          setOrderCount(orders.length);
+        }
+      });
+
+      return () => {
+        active = false;
+      };
+    }, [user?.id])
+  );
 
   const handleSignInPress = () => {
     setPendingRedirect("/profile");
@@ -41,6 +67,7 @@ export default function ProfileScreen() {
         style: "destructive",
         onPress: () => {
           signOut();
+          clearCart();
         },
       },
     ]);
@@ -51,8 +78,18 @@ export default function ProfileScreen() {
       icon: "bag-handle-outline",
       label: "My Orders",
       subtitle: "Track, return & buy again",
-      badge: "1 In Transit",
-      action: () => router.push("/explore"),
+      badge:
+        isAuthenticated && orderCount !== null
+          ? `${orderCount} ${orderCount === 1 ? "Order" : "Orders"}`
+          : undefined,
+      action: () => {
+        if (!isAuthenticated) {
+          setPendingRedirect("/orders");
+          router.push("/login");
+          return;
+        }
+        router.push("/orders");
+      },
     },
     {
       icon: "location-outline",

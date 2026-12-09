@@ -15,7 +15,9 @@ import { OrderSummaryCard } from "@/components/cart/OrderSummaryCard";
 import { FormField } from "@/components/checkout/FormField";
 import { ShippingMethodSelector } from "@/components/checkout/ShippingMethodSelector";
 import ScreenHeader from "@/components/layout/ScreenHeader";
+import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
+import { orderService } from "@/services/orderService";
 import { colors } from "@/theme/colors";
 import {
   SHIPPING_METHODS,
@@ -50,6 +52,7 @@ interface OrderConfirmation {
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { items, subtotal, clearCart } = useCart();
 
   const [values, setValues] = useState<ShippingFormValues>(INITIAL_VALUES);
@@ -105,19 +108,40 @@ export default function CheckoutScreen() {
       return;
     }
 
+    const orderItems = items.map((item) => ({ ...item }));
+    const orderSubtotal = subtotal;
+    const orderShippingCost = shippingCost;
+    const orderTotal = total;
+    const selectedOption = SHIPPING_METHODS.find(
+      (m) => m.id === values.shippingMethod
+    );
+    const shippingLabel = selectedOption?.label ?? "Standard Delivery";
+    const recipientName = values.fullName.trim();
+    const addressSummary = `${values.addressLine1.trim()}, ${values.city.trim()}, ${values.state.trim()} - ${values.postalCode.trim()}`;
+
     setIsSubmitting(true);
-    setTimeout(() => {
-      const selectedOption = SHIPPING_METHODS.find(
-        (m) => m.id === values.shippingMethod
-      );
+    setTimeout(async () => {
       const orderId = `AFDP-${Math.floor(100000 + Math.random() * 900000)}`;
+
+      if (user?.id !== undefined) {
+        await orderService.addOrder(user.id, {
+          id: orderId,
+          items: orderItems,
+          subtotal: orderSubtotal,
+          shippingCost: orderShippingCost,
+          shippingLabel,
+          total: orderTotal,
+          recipientName,
+          addressSummary,
+        });
+      }
 
       setConfirmation({
         orderId,
-        recipientName: values.fullName.trim(),
-        addressSummary: `${values.addressLine1.trim()}, ${values.city.trim()}, ${values.state.trim()} - ${values.postalCode.trim()}`,
-        shippingLabel: selectedOption?.label ?? "Standard Delivery",
-        totalPaid: total,
+        recipientName,
+        addressSummary,
+        shippingLabel,
+        totalPaid: orderTotal,
       });
 
       clearCart();
@@ -168,6 +192,15 @@ export default function CheckoutScreen() {
           accessibilityLabel="Continue shopping"
         >
           <Text style={styles.doneButtonText}>CONTINUE SHOPPING</Text>
+        </Pressable>
+
+        <Pressable
+          style={styles.ordersButton}
+          onPress={() => router.replace("/orders")}
+          accessibilityRole="button"
+          accessibilityLabel="View my orders"
+        >
+          <Text style={styles.ordersButtonText}>VIEW MY ORDERS</Text>
         </Pressable>
       </View>
     );
@@ -516,6 +549,21 @@ const styles = StyleSheet.create({
   doneButtonText: {
     color: colors.white,
     fontSize: 13,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+  },
+  ordersButton: {
+    marginTop: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 28,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: colors.orange,
+    backgroundColor: colors.white,
+  },
+  ordersButtonText: {
+    color: colors.orange,
+    fontSize: 12.5,
     fontWeight: "800",
     letterSpacing: 0.6,
   },
