@@ -211,9 +211,11 @@ export default function ProfileScreen() {
           <View style={styles.statsRow}>
             <Pressable
               style={styles.statCard}
-              onPress={() => router.push("/explore")}
+              onPress={() => router.push("/orders")}
+              accessibilityRole="button"
+              accessibilityLabel="View orders"
             >
-              <Text style={styles.statNumber}>4</Text>
+              <Text style={styles.statNumber}>{orderCount ?? 0}</Text>
               <Text style={styles.statLabel}>Orders</Text>
             </Pressable>
 

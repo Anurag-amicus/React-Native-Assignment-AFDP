@@ -5,6 +5,7 @@ import { Ionicons } from "@react-native-vector-icons/ionicons";
 import QuantitySelector from "@/components/common/QuantitySelector";
 import type { CartItem } from "@/types/cart";
 import { colors } from "@/theme/colors";
+import { formatINR } from "@/utils/format";
 
 interface CartItemCardProps {
   item: CartItem;
@@ -51,7 +52,7 @@ export const CartItemCard = memo(function CartItemCard({
 
         <View style={styles.itemBottomRow}>
           <Text style={styles.itemPrice}>
-            ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+            {formatINR(item.price * item.quantity)}
           </Text>
 
           <QuantitySelector

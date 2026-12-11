@@ -1,3 +1,4 @@
+import { ENV } from "@/config/env";
 import { apiRequest } from "./apiClient";
 import type { ApiResult } from "@/types/api";
 import type {
@@ -23,7 +24,7 @@ export interface GetProductsOptions extends RequestInit {
 }
 
 class ProductService {
-  private readonly baseUrl = "https://dummyjson.com";
+  private readonly baseUrl = ENV.apiBaseUrl;
 
   /**
    * GET /products/category-list - Directly returns ApiResult<string[]>
@@ -84,5 +85,5 @@ class ProductService {
     };
   }
 }
-
+ 
 export const productService = new ProductService();

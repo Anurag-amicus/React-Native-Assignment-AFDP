@@ -14,11 +14,9 @@ import {
 import { useRouter } from "expo-router";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import ScreenHeader from "@/components/layout/ScreenHeader";
+import { ENV } from "@/config/env";
 import { useAuth } from "@/hooks/useAuth";
 import { colors } from "@/theme/colors";
-
-const DEMO_USERNAME = "emilys";
-const DEMO_PASSWORD = "emilyspass";
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -85,12 +83,16 @@ export default function LoginScreen() {
     }
   };
 
+  const canShowDemoLogin =
+    ENV.enableDemoLogin && Boolean(ENV.demoUsername && ENV.demoPassword);
+
   const handleQuickDemoLogin = () => {
-    setUsername(DEMO_USERNAME);
-    setPassword(DEMO_PASSWORD);
+    if (!canShowDemoLogin) return;
+    setUsername(ENV.demoUsername);
+    setPassword(ENV.demoPassword);
     setUsernameError(undefined);
     setPasswordError(undefined);
-    performLogin(DEMO_USERNAME, DEMO_PASSWORD);
+    performLogin(ENV.demoUsername, ENV.demoPassword);
   };
 
   const handleBack = () => {
@@ -222,29 +224,31 @@ export default function LoginScreen() {
             </Pressable>
           </View>
 
-          <View style={styles.demoCard}>
-            <View style={styles.demoTextGroup}>
-              <Text style={styles.demoTitle}>Quick Demo Login</Text>
-              <Text style={styles.demoCredentials}>
-                Username: {DEMO_USERNAME} · Password: {DEMO_PASSWORD}
-              </Text>
-            </View>
+          {canShowDemoLogin ? (
+            <View style={styles.demoCard}>
+              <View style={styles.demoTextGroup}>
+                <Text style={styles.demoTitle}>Quick Demo Login</Text>
+                <Text style={styles.demoCredentials}>
+                  Username: {ENV.demoUsername} · Password: {ENV.demoPassword}
+                </Text>
+              </View>
 
-            <Pressable
-              onPress={handleQuickDemoLogin}
-              disabled={isSubmitting}
-              style={({ pressed }) => [
-                styles.demoButton,
-                isSubmitting && styles.buttonDisabled,
-                pressed && styles.buttonPressed,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Quick Demo Login"
-            >
-              <Ionicons name="flash" size={14} color={colors.orange} />
-              <Text style={styles.demoButtonText}>DEMO SIGN IN</Text>
-            </Pressable>
-          </View>
+              <Pressable
+                onPress={handleQuickDemoLogin}
+                disabled={isSubmitting}
+                style={({ pressed }) => [
+                  styles.demoButton,
+                  isSubmitting && styles.buttonDisabled,
+                  pressed && styles.buttonPressed,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel="Quick Demo Login"
+              >
+                <Ionicons name="flash" size={14} color={colors.orange} />
+                <Text style={styles.demoButtonText}>DEMO SIGN IN</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>

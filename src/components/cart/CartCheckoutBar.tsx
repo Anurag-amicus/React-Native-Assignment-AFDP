@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors } from "@/theme/colors";
+import { formatINR } from "@/utils/format";
 
 interface CartCheckoutBarProps {
   total: number;
@@ -12,9 +13,7 @@ export function CartCheckoutBar({ total, onCheckout }: CartCheckoutBarProps) {
     <View style={styles.checkoutBar}>
       <View style={styles.checkoutPriceInfo}>
         <Text style={styles.checkoutTotalLabel}>TOTAL</Text>
-        <Text style={styles.checkoutTotalValue}>
-          ₹{total.toLocaleString("en-IN")}
-        </Text>
+        <Text style={styles.checkoutTotalValue}>{formatINR(total)}</Text>
       </View>
 
       <Pressable

@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@react-native-vector-icons/ionicons";
 import { colors } from "@/theme/colors";
 import { ORDER_STATUS_META, type Order } from "@/types/order";
+import { formatINR } from "@/utils/format";
 
 interface OrderCardProps {
   order: Order;
@@ -83,7 +84,7 @@ export const OrderCard = memo(function OrderCard({
             </View>
 
             <Text style={styles.itemPrice}>
-              ₹{(item.price * item.quantity).toLocaleString("en-IN")}
+              {formatINR(item.price * item.quantity)}
             </Text>
           </View>
         ))}
@@ -103,9 +104,7 @@ export const OrderCard = memo(function OrderCard({
           <Text style={styles.totalLabel}>
             TOTAL ({itemCount} {itemCount === 1 ? "item" : "items"})
           </Text>
-          <Text style={styles.totalValue}>
-            ₹{order.total.toLocaleString("en-IN")}
-          </Text>
+          <Text style={styles.totalValue}>{formatINR(order.total)}</Text>
         </View>
 
         <Pressable

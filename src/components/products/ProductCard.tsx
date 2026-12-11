@@ -14,6 +14,7 @@ import QuantitySelector from "@/components/common/QuantitySelector";
 import Card from "@/components/common/Card";
 import { useCartActions } from "@/hooks/useCart";
 import { colors } from "@/theme/colors";
+import { formatINR } from "@/utils/format";
 
 export const ProductCard = memo(function ProductCard({
   id,
@@ -39,7 +40,7 @@ export const ProductCard = memo(function ProductCard({
     addItem({ id, name, category, price, imageUrl }, quantity);
     Alert.alert(
       "Added to Cart",
-      `${quantity} × ${name}\nTotal: ₹${totalPrice.toLocaleString("en-IN")}`,
+      `${quantity} × ${name}\nTotal: ${formatINR(totalPrice)}`,
       [{ text: "OK" }]
     );
     setQuantity(1);
@@ -81,7 +82,7 @@ export const ProductCard = memo(function ProductCard({
         <View style={styles.priceAndQuantityRow}>
           <View style={styles.priceContainer}>
             <Text style={styles.price} numberOfLines={1}>
-              ₹{totalPrice.toLocaleString("en-IN")}
+              {formatINR(totalPrice)}
             </Text>
           </View>
 

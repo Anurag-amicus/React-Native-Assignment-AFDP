@@ -20,9 +20,11 @@ import { useFetch } from "@/hooks/useFetch";
 import { productService } from "@/services/productService";
 import { colors } from "@/theme/colors";
 import type { Product } from "@/types/product";
+import { formatINR } from "@/utils/format";
 
 export default function ProductDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const productId = Array.isArray(id) ? id[0] : (id ?? "");
   const { addItem } = useCartActions();
   const [quantity, setQuantity] = useState(1);
 
@@ -33,9 +35,9 @@ export default function ProductDetailScreen() {
     error,
     refetch,
   } = useFetch<Product>(
-    (signal) => productService.getProductById(id!, { signal }),
-    [id],
-    { enabled: Boolean(id) }
+    (signal) => productService.getProductById(productId, { signal }),
+    [productId],
+    { enabled: Boolean(productId) }
   );
 
   const handleAddToCart = () => {
@@ -53,7 +55,7 @@ export default function ProductDetailScreen() {
     );
     Alert.alert(
       "Added to Cart",
-      `${quantity} × ${product.name}\nTotal: ₹${total.toLocaleString("en-IN")}`,
+      `${quantity} × ${product.name}\nTotal: ${formatINR(total)}`,
       [{ text: "OK" }]
     );
     setQuantity(1);
@@ -107,9 +109,7 @@ export default function ProductDetailScreen() {
 
                 <Text style={styles.title}>{product.name}</Text>
 
-                <Text style={styles.price}>
-                  ₹{product.price.toLocaleString("en-IN")}
-                </Text>
+                <Text style={styles.price}>{formatINR(product.price)}</Text>
 
                 {product.description ? (
                   <View style={styles.descriptionCard}>
@@ -145,7 +145,7 @@ export default function ProductDetailScreen() {
           >
             <Ionicons name="cart-outline" size={17} color={colors.white} />
             <Text style={styles.addButtonText}>
-              ADD · ₹{(product.price * quantity).toLocaleString("en-IN")}
+              ADD · {formatINR(product.price * quantity)}
             </Text>
           </Pressable>
         </View>

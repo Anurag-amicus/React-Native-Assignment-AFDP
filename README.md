@@ -477,7 +477,7 @@ Write unit tests for `ProductCard` and Cart components using Jest and React Nati
 
 ---
 
-### Assignment 21 — Order History Screen
+### Assignment 22 — Order History Screen
 
 **Problem Statement:**
 Build an order listing screen with status badges, filters, reorder functionality, and empty state.

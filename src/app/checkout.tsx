@@ -30,6 +30,7 @@ import {
   validateShippingField,
   validateShippingForm,
 } from "@/utils/checkoutValidation";
+import { formatINR } from "@/utils/format";
 
 const INITIAL_VALUES: ShippingFormValues = {
   fullName: "",
@@ -180,7 +181,7 @@ export default function CheckoutScreen() {
           <View style={styles.confirmationRow}>
             <Text style={styles.confirmationTotalLabel}>Total Paid</Text>
             <Text style={styles.confirmationTotalValue}>
-              ₹{confirmation.totalPaid.toLocaleString("en-IN")}
+              {formatINR(confirmation.totalPaid)}
             </Text>
           </View>
         </View>
@@ -202,6 +203,31 @@ export default function CheckoutScreen() {
         >
           <Text style={styles.ordersButtonText}>VIEW MY ORDERS</Text>
         </Pressable>
+      </View>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <View style={styles.container}>
+        <ScreenHeader title="Checkout & Shipping" />
+        <View style={styles.confirmationContainer}>
+          <View style={styles.emptyIconCircle}>
+            <Ionicons name="cart-outline" size={44} color={colors.orange} />
+          </View>
+          <Text style={styles.confirmationTitle}>Your Cart is Empty</Text>
+          <Text style={styles.confirmationSubtitle}>
+            Add items to your cart before proceeding to checkout.
+          </Text>
+          <Pressable
+            style={styles.doneButton}
+            onPress={() => router.replace("/explore")}
+            accessibilityRole="button"
+            accessibilityLabel="Browse products"
+          >
+            <Text style={styles.doneButtonText}>BROWSE PRODUCTS</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -334,9 +360,7 @@ export default function CheckoutScreen() {
       <View style={styles.bottomBar}>
         <View>
           <Text style={styles.bottomTotalLabel}>PAYABLE</Text>
-          <Text style={styles.bottomTotalValue}>
-            ₹{total.toLocaleString("en-IN")}
-          </Text>
+          <Text style={styles.bottomTotalValue}>{formatINR(total)}</Text>
         </View>
 
         <Pressable
@@ -566,6 +590,15 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: "800",
     letterSpacing: 0.6,
+  },
+  emptyIconCircle: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: "#fff7ed",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 14,
   },
 });
 

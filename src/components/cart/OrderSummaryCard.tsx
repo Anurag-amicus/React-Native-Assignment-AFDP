@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/theme/colors";
+import { formatINR } from "@/utils/format";
 
 interface OrderSummaryCardProps {
   subtotal: number;
@@ -20,15 +21,13 @@ export function OrderSummaryCard({
 
       <View style={styles.summaryRow}>
         <Text style={styles.summaryLabel}>Subtotal</Text>
-        <Text style={styles.summaryValue}>
-          ₹{subtotal.toLocaleString("en-IN")}
-        </Text>
+        <Text style={styles.summaryValue}>{formatINR(subtotal)}</Text>
       </View>
 
       <View style={styles.summaryRow}>
         <Text style={styles.summaryLabel}>Delivery</Text>
         <Text style={styles.summaryValue}>
-          {shippingCost === 0 ? "FREE" : `₹${shippingCost.toLocaleString("en-IN")}`}
+          {shippingCost === 0 ? "FREE" : formatINR(shippingCost)}
         </Text>
       </View>
 
@@ -36,7 +35,7 @@ export function OrderSummaryCard({
 
       <View style={styles.totalRow}>
         <Text style={styles.totalLabel}>Total Amount</Text>
-        <Text style={styles.totalValue}>₹{total.toLocaleString("en-IN")}</Text>
+        <Text style={styles.totalValue}>{formatINR(total)}</Text>
       </View>
     </View>
   );

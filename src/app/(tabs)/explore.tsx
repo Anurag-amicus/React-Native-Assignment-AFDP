@@ -26,6 +26,8 @@ import type { SortDirection, SortOption } from "@/types/filter";
 import { colors } from "@/theme/colors";
 
 const productKeyExtractor = (item: Product) => item.id.toString();
+const EMPTY_CATEGORIES: string[] = [];
+const EMPTY_PRODUCTS: Product[] = [];
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -35,13 +37,15 @@ export default function ExploreScreen() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
 
-  // Search input state with 300ms debounce
-  const [searchQuery, setSearchQuery] = useState(params.search ?? "");
-  const [prevParamSearch, setPrevParamSearch] = useState(params.search);
-  if (params.search !== prevParamSearch) {
-    setPrevParamSearch(params.search);
-    setSearchQuery(params.search ?? "");
-  }
+  // Search input state with 300ms debounce; invalidates automatically when params.search changes
+  const [searchDraft, setSearchDraft] = useState<{
+    param: string | undefined;
+    value: string;
+  } | null>(null);
+  const searchQuery =
+    searchDraft && searchDraft.param === params.search
+      ? searchDraft.value
+      : (params.search ?? "");
   const debouncedSearch = useDebounce(searchQuery, 300);
 
   // Category filter is driven directly by params.category (source of truth)
@@ -70,11 +74,8 @@ export default function ExploreScreen() {
 
   const refreshing = categoriesRefreshing || productsRefreshing;
 
-  const categories = categoriesData ?? [];
-  const allProducts = useMemo(
-    () => productsData?.products ?? [],
-    [productsData]
-  );
+  const categories = categoriesData ?? EMPTY_CATEGORIES;
+  const allProducts = productsData?.products ?? EMPTY_PRODUCTS;
 
   // Combined In-Memory Filter & Sort 
   const filteredProducts = useMemo(() => {
@@ -140,7 +141,7 @@ export default function ExploreScreen() {
   };
 
   const handleResetAllFilters = useCallback(() => {
-    setSearchQuery("");
+    setSearchDraft(null);
     setSelectedSort(null);
     setSelectedDirection("asc");
     router.setParams({ category: undefined, search: undefined });
@@ -151,9 +152,11 @@ export default function ExploreScreen() {
       <SearchBar
         value={searchQuery}
         onChangeText={(text) => {
-          setSearchQuery(text);
           if (text === "" && params.search) {
+            setSearchDraft(null);
             router.setParams({ search: undefined });
+          } else {
+            setSearchDraft({ param: params.search, value: text });
           }
         }}
         placeholder="Search products, categories..."

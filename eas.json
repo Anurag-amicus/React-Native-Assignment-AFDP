@@ -11,11 +11,19 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://dummyjson.com",
+        "EXPO_PUBLIC_ENABLE_DEMO_LOGIN": "true"
       }
     },
     "production": {
       "android": {
-        "buildType": "apk"
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://dummyjson.com",
+        "EXPO_PUBLIC_ENABLE_DEMO_LOGIN": "false"
       }
     }
   }

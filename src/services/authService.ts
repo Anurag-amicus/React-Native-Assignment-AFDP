@@ -1,3 +1,4 @@
+import { ENV } from "@/config/env";
 import { apiRequest } from "./apiClient";
 import type { ApiResult } from "@/types/api";
 import type { AuthUser, DummyJsonLoginResponse } from "@/types/auth";
@@ -8,7 +9,7 @@ export interface LoginPayload {
 }
 
 class AuthService {
-  private readonly baseUrl = "https://dummyjson.com";
+  private readonly baseUrl = ENV.apiBaseUrl;
 
   async login(
     username: string,
