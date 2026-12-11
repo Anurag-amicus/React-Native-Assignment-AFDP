@@ -45,7 +45,8 @@
           "cameraPermission": "Allow Online Express to use your camera to take a profile photo.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

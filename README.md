@@ -477,6 +477,26 @@ Write unit tests for `ProductCard` and Cart components using Jest and React Nati
 
 ---
 
+### Assignment 21 — Production Readiness
+
+**Problem Statement:**
+Configure environment variables, global error boundaries, APK/AAB builds, and production settings.
+
+**Key Deliverables & Implementation:**
+
+1. **Environment Variables ([`.env.example`](.env.example), [`src/config/env.ts`](src/config/env.ts), [`.gitignore`](.gitignore)):**
+   - Added `.env` (gitignored) and committed `.env.example` documenting `EXPO_PUBLIC_API_BASE_URL`, `EXPO_PUBLIC_ENABLE_DEMO_LOGIN`, `EXPO_PUBLIC_DEMO_USERNAME`, and `EXPO_PUBLIC_DEMO_PASSWORD`.
+   - Centralized runtime config in `ENV` (`src/config/env.ts`), replacing hardcoded `https://dummyjson.com` URLs in [`authService.ts`](src/services/authService.ts) and [`productService.ts`](src/services/productService.ts) and gating Quick Demo Login in [`login.tsx`](src/app/login.tsx).
+
+2. **Global Error Boundary ([`src/app/_layout.tsx`](src/app/_layout.tsx)):**
+   - Exported Expo Router's root `ErrorBoundary({ error, retry }: ErrorBoundaryProps)` reusing [`ErrorView.tsx`](src/components/common/ErrorView.tsx) with a **TRY AGAIN** recovery CTA and `__DEV__`-only error details.
+
+3. **App Metadata & EAS Build Profiles ([`app.json`](app.json), [`eas.json`](eas.json)):**
+   - Updated display name to `"Online Express"` in `app.json`.
+   - Configured `preview` (`buildType: "apk"`, demo login enabled) and `production` (`buildType: "app-bundle"` for Play Store `.aab`, demo login disabled).
+
+---
+
 ### Assignment 22 — Order History Screen
 
 **Problem Statement:**
@@ -502,6 +522,16 @@ Build an order listing screen with status badges, filters, reorder functionality
 
 ---
 
+### Final Project — E-Commerce Mobile App
+
+**Problem Statement:**
+Build a complete React Native e-commerce app with Home, Products, Cart, Checkout, and Orders screens using API integration, Context API, navigation, hooks, `AsyncStorage`, and responsive UI.
+
+**Summary:**
+Integrates all assignments into **Online Express**—a complete Expo Router mobile app featuring DummyJSON catalog & auth APIs, split `CartContext` (`useReducer` + `AsyncStorage`), `AuthContext` (`SecureStore` + camera/gallery avatar picker), user-scoped order history (`orderService`), shared `formatINR` formatting, a root `ErrorBoundary`, 14 Jest/RNTL component tests, and EAS `apk`/`app-bundle` build profiles.
+
+---
+
 ## 📁 Project Structure
 
 ```text
@@ -511,7 +541,7 @@ src/
 │   ├── CartScreen.test.tsx      # Cart screen flow tests (AsyncStorage hydration, totals, removal, auth redirect)
 │   └── ProductCard.test.tsx     # ProductCard render, stepper, CartContext add & detail route tests
 ├── app/
-│   ├── _layout.tsx              # Root Stack with AuthProvider, CartProvider, safe-area bar & Stack.Protected
+│   ├── _layout.tsx              # Root Stack with ErrorBoundary, AuthProvider, CartProvider & Stack.Protected
 │   ├── (tabs)/                  # Native bottom tab navigator
 │   │   ├── _layout.tsx          # 4-tab bar with TopAppBar (Home, Explore, Cart with badge, Profile)
 │   │   ├── index.tsx            # Home screen (SearchBar, Hero, Categories, Featured + pull-to-refresh)
@@ -562,6 +592,8 @@ src/
 │   │   └── ProductCountBar.tsx       # Dynamic results count & active sort indicator
 │   └── profile/
 │       └── ProfileAvatarPicker.tsx   # Camera/gallery avatar picker, permissions & preview modal
+├── config/
+│   └── env.ts                   # Centralized EXPO_PUBLIC_ environment configuration
 ├── context/
 │   ├── AuthContext.tsx          # Auth state provider (useReducer, SecureStore token & AsyncStorage avatar)
 │   └── CartContext.tsx          # Split CartState/CartActions providers (useReducer + AsyncStorage)
@@ -590,7 +622,8 @@ src/
 │   ├── order.ts                 # Order, OrderStatus, status filters & badge metadata types
 │   └── product.ts               # Product, ProductResponse & DummyJsonProductsResponse types
 └── utils/
-    └── checkoutValidation.ts    # Field-level & full shipping form validation helpers
+    ├── checkoutValidation.ts    # Field-level & full shipping form validation helpers
+    └── format.ts                # Shared INR currency formatting helper (formatINR)
 ```
 
 ---
@@ -603,21 +636,36 @@ src/
 npm install
 ```
 
-### 2. Start the Development Server
+### 2. Configure Environment Variables
+
+Copy `.env.example` to `.env` and fill in any local values:
 
 ```bash
-npx expo start
+cp .env.example .env
 ```
 
-### 3. Open the App
+### 3. Start the Development Server
+
+```bash
+npx expo start -c
+```
+
+### 4. Open the App
 
 - Scan the QR code using **Expo Go** on Android or iOS.
 - Press `a` to open in an Android Emulator.
 - Press `i` to open in an iOS Simulator.
 - Press `w` to run on Web.
 
-### 4. Run Unit Tests
+### 5. Run Unit Tests
 
 ```bash
 npm test
+```
+
+### 6. Build APK / Production AAB (EAS)
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile production
 ```
